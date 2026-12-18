@@ -2023,7 +2023,7 @@ safe-buffer/index.js:
       $('btn-sessions').style.display = 'none';
       $('input').placeholder = S.groupKind === 'dreamforge'
         ? '群里说句话，@名字 可单叫…'
-        : (S.groupKind === 'relay' ? '在三组接力团说任务，@岗位名 可单叫…' : '群里说句话，可发图片/文件…');
+        : (S.groupKind === 'relay' ? '群里说任务，@岗位名 可单叫…' : '群里说句话，可发图片/文件…');
       updateChatHeader();
       $('messages').innerHTML = '<div class="empty-tip">' + (S.groupKind === 'dreamforge' ? '正在打开专业模型团队群聊…' : (S.groupKind === 'relay' ? '正在打开三组接力团（21 个真实模型）…' : '正在打开团队群聊…')) + '</div>';
       $('home').classList.add('behind');
