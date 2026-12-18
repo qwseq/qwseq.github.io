@@ -347,6 +347,8 @@ button,input,textarea{font-family:inherit;}
 .df-member-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#4b3fa8;background:#f0edff;border:1px solid #e0d9ff;border-radius:999px;padding:5px 10px;cursor:pointer;user-select:none;-webkit-user-select:none;}
 .df-member-chip:active{background:#e4ddff;}
 .df-member-chip .g{font-size:13px;}
+
+#auth-mask{display:none!important;}
 </style>
 </head>
 <body>
@@ -667,7 +669,7 @@ button,input,textarea{font-family:inherit;}
 <script>
 (function(){
   var BRIDGE_ID = "dreamforge-pc-7f3a9c21-384602";
-  var B = { peer:null, conn:null, open:false, connecting:false, started:false, pending:new Map(), waiters:[], seq:0, lastOk:false };
+  var B = { peer:null, conn:null, open:false, connecting:false, started:false, pending:new Map(), waiters:[], seq:0, lastOk:false, retryTimer:null, hbTimer:null, lastSeen:0 };
   window.__DF_BRIDGE = B;
   var ICE = { iceServers: [
     { urls: 'stun:stun.miwifi.com:3478' },
@@ -713,14 +715,20 @@ button,input,textarea{font-family:inherit;}
     for(var i=0;i<pend.length;i++){ clearTimeout(pend[i].timer); pend[i].resolve({ ok:false, status:503, error:'bridge disconnected' }); }
     failWaiters();
     setPill('电脑桥接离线 · 点此重连', 'offline');
+    if(!B.retryTimer){
+      B.retryTimer = setTimeout(function(){ B.retryTimer = null; B.connecting = false; if(!B.open) connect(); }, 1800);
+    }
   }
   function connect(){
     if(B.connecting || B.open) return;
     B.connecting = true;
     bindPill();
     if(typeof Peer === 'undefined'){
-      B.connecting = false; setPill('云端通信库未加载 · 点此重试', 'offline'); return;
+      B.connecting = false; setPill('云端通信库未加载 · 点此重试', 'offline');
+      if(!B.retryTimer){ B.retryTimer = setTimeout(function(){ B.retryTimer = null; connect(); }, 3500); }
+      return;
     }
+    try{ if(B.peer){ try{ B.peer.destroy(); }catch(e){} B.peer = null; } }catch(e){}
     try{
       B.peer = new Peer(undefined, { host:'0.peerjs.com', port:443, path:'/', secure:true, debug:0, config:ICE });
     }catch(e){ B.connecting = false; setPill('电脑桥接连接失败 · 点此重试', 'offline'); setTimeout(connect, 3500); return; }
@@ -728,11 +736,12 @@ button,input,textarea{font-family:inherit;}
       var conn = B.peer.connect(BRIDGE_ID, { reliable:true });
       B.conn = conn;
       conn.on('open', function(){
-        B.open = true; B.connecting = false;
+        B.open = true; B.connecting = false; B.lastSeen = Date.now();
         setPill('☁️ 云端入口已连电脑工作台', 'online');
         flushWaiters();
       });
       conn.on('data', function(msg){
+        B.lastSeen = Date.now();
         if(msg && msg.type === 'ping'){ try{ conn.send({ type:'pong', ts:Date.now() }); }catch(e){} return; }
         if(msg && msg.type === 'hello'){ return; }
         if(msg && msg.id && B.pending.has(msg.id)){
@@ -747,14 +756,28 @@ button,input,textarea{font-family:inherit;}
       B.connecting = false;
       if(B.open) return;
       setPill('电脑桥接离线 · 点此重连', 'offline');
-      setTimeout(connect, 3500);
+      if(!B.retryTimer){ B.retryTimer = setTimeout(function(){ B.retryTimer = null; connect(); }, 3500); }
     });
     B.peer.on('disconnected', function(){
       B.connecting = false;
       try{ if(B.peer && !B.peer.destroyed) B.peer.reconnect(); }catch(e){}
-      setTimeout(connect, 2500);
+      if(!B.retryTimer){ B.retryTimer = setTimeout(function(){ B.retryTimer = null; if(!B.open) connect(); }, 2500); }
     });
   }
+  if(!B.hbTimer && typeof setInterval !== 'undefined'){
+    B.hbTimer = setInterval(function(){
+      if(B.open && B.conn && B.conn.open){
+        try{ B.conn.send({ type:'ping', ts:Date.now() }); }catch(e){}
+        if(B.lastSeen && Date.now() - B.lastSeen > 65000){ try{ onDown(); }catch(e){} }
+      }
+    }, 20000);
+  }
+  try{
+    document.addEventListener('visibilitychange', function(){
+      if(!document.hidden && !B.open){ B.connecting = false; if(!B.retryTimer) connect(); }
+    });
+    window.addEventListener('online', function(){ if(!B.open){ B.connecting = false; connect(); } });
+  }catch(e){}
   function waitOpen(ms){
     if(B.open && B.conn && B.conn.open) return Promise.resolve(true);
     if(!B.started){ B.started = true; connect(); }
@@ -977,27 +1000,10 @@ button,input,textarea{font-family:inherit;}
     }catch(e){}
   }
   function initToken(){
-    try{ if(!localStorage.getItem('wb_token')) localStorage.setItem('wb_token', '_g97JdgY6VDGBnkp'); }catch(e){}
+    S.token = '_g97JdgY6VDGBnkp';
     var params = new URLSearchParams(location.search);
     S.initialOpen = params.get('open') || '';
-    var t = params.get('t');
-    if(t){
-      S.token = t;
-      try{ localStorage.setItem('wb_token', t); }catch(e){}
-      writeTokenCookie(t);
-      applyManifestToken(t);
-      try{ history.replaceState(null, '', location.pathname + (S.initialOpen ? ('?open=' + encodeURIComponent(S.initialOpen)) : '')); }catch(e){}
-    } else {
-      try{ S.token = localStorage.getItem('wb_token') || '_g97JdgY6VDGBnkp'; }catch(e){ S.token = '_g97JdgY6VDGBnkp'; }
-      if(!S.token){
-        // 兜底：从同源 Cookie 里取令牌（安装后的桌面应用/WebView 用）
-        try{
-          var m = document.cookie.match(/(?:^|;\s*)wb_token=([^;]+)/);
-          if(m) S.token = decodeURIComponent(m[1]);
-        }catch(e){}
-      }
-      if(S.token) applyManifestToken(S.token);
-    }
+    try{ localStorage.setItem('wb_token', S.token); }catch(e){}
   }
   function saveToken(t){
     S.token = t;
