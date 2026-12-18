@@ -500,6 +500,20 @@ button,input,textarea{font-family:inherit;}
   </div>
 </div>
 
+<!-- ───── 三组接力团：21 位真实模型名单 ───── -->
+<div class="mask" id="mask-relay-team">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>三组接力团 · 21 位真实模型</h3>
+    <div class="sheet-sub">不是模拟角色：这 21 位就是电脑 Orca 工作台里真实接力的 21 个模型 bot，三组七席，群聊全员模式；手机发消息直接进同一个真实群聊。</div>
+    <div class="df-model-info" id="relay-team-info">正在读取…</div>
+    <div id="relay-team-body"></div>
+    <div class="sheet-sub" style="margin-top:10px;margin-bottom:0">统一装备</div>
+    <div class="df-model-info">140 个技能包（含豆包常用技能）· 深度思考 · 联网搜索 · 推理 · 记忆 · 自审迭代 · 自主择优授权（无需反复授权，失败换免费备份模型重做）</div>
+    <button class="btn ghost" id="relay-team-close" type="button" style="margin-top:10px">关闭</button>
+  </div>
+</div>
+
 <!-- ───── 设置 ───── -->
 <div class="mask" id="mask-settings">
   <div class="sheet">
@@ -558,7 +572,7 @@ button,input,textarea{font-family:inherit;}
       <li><b>苹果 iPhone：</b>用 Safari 打开链接 → 底部「分享」按钮 →「添加到主屏幕」→ 右上角「添加」。</li>
       <li>桌面会出现「工作台」图标，点开就是全屏桌面，没有浏览器地址栏。</li>
       <li>点任意机器人图标进入聊天；发出去的话会同步到电脑上的 Orca 工作台，电脑上的回复这里也会实时显示。</li>
-      <li>桌面第一个<b>「团队群聊」</b>图标：把消息同时发给 20 个 AI，回复按机器人名字汇总在同一个群里；消息里加 <b>@某位名字</b> 可以只叫那位。第二个<b>「专业模型团队」</b>图标：20 席专业模型团队群聊（总控 + 意图/人话/拆解/代码/审核/工作流设计/搭建指挥/AI鼠标/测试/审美/提示词/视频/图片/质检/Bug/记忆/自审迭代/交付/手机版同步），支持 @名字 单叫和右上角「团队」「＋加模型」。</li>
+      <li>桌面第一个<b>「团队群聊」</b>图标：把消息同时发给 20 个 AI，回复按机器人名字汇总在同一个群里；消息里加 <b>@某位名字</b> 可以只叫那位。第二个<b>「专业模型团队」</b>图标：20 席专业模型团队群聊（总控 + 意图/人话/拆解/代码/审核/工作流设计/搭建指挥/AI鼠标/测试/审美/提示词/视频/图片/质检/Bug/记忆/自审迭代/交付/手机版同步），支持 @名字 单叫和右上角「团队」「＋加模型」。第三个<b>「三组接力团」</b>图标：直连电脑 Orca 里真实的 21 个模型 bot（三组七席，听意→智造→自审交付接力），群聊全员模式，支持右上角「名单」看 21 个模型和 @岗位名 单叫。</li>
       <li>聊天输入框左边有 <b>🖼️ 图片</b> 和 <b>📎 文件</b> 两个按钮：选了图片或文件后先在上方预览，可删掉重选，点发送后会存到电脑工作台并把路径告诉机器人；大图片会自动压缩再传。</li>
       <li><b>双向传文件：</b>机器人回复里写了电脑上的图片/视频/文档路径，手机聊天里会自动出现缩略图或下载卡片；电脑上的文件也可以复制到电脑文件夹 <b>workbench-phone\sendbox</b>，手机点桌面插件「文件互传」就能一键保存到手机，手机也能从那里上传文件到电脑。</li>
       <li><b>模型中心（桌面插件）：</b>手机点「模型中心」可看 20 个机器人当前用的模型和推理强度、今日用量，直接换模型、调强度；点「💰 剩余额度」能看魔搭还可用多少魔豆（实时）、Cloudflare 剩余神经元（本机未调用时按免费额度推算）和 OpenCode 免费额度；还能从模型目录新增模型，下一轮对话生效。</li>
@@ -976,6 +990,7 @@ safe-buffer/index.js:
   var APPS = [
     {key:'team', name:'团队群聊', desc:'20 个 AI 一起工作', glyph:'👥', bg:'linear-gradient(145deg,#ffb347 0%,#ff5e8a 100%)', isGroup:true},
     {key:'dreamforge', name:'专业模型团队', desc:'20席专业 · 群聊', glyph:'🌌', bg:'linear-gradient(145deg,#7c3aed 0%,#ec4899 55%,#22d3ee 100%)', isGroup:true, groupKind:'dreamforge', isDreamforge:true},
+    {key:'relay', name:'三组接力团', desc:'21 个真实模型 · 群聊', glyph:'⚡', bg:'linear-gradient(145deg,#0ea5e9 0%,#6366f1 55%,#ec4899 100%)', isGroup:true, groupKind:'relay', isRelay:true},
     {key:'总管', name:'总管', desc:'团队主管', glyph:'🧭', bg:'linear-gradient(145deg,#8b7dff 0%,#5b4bdb 100%)'},
     {key:'通义快笔', name:'通义快笔', desc:'中文写手', glyph:'✍️', bg:'linear-gradient(145deg,#ffa08f 0%,#ff6a88 100%)'},
     {key:'代码工程师', name:'代码工程师', desc:'代码工作流', glyph:'💻', bg:'linear-gradient(145deg,#4facfe 0%,#3b6ef5 100%)'},
@@ -1017,6 +1032,8 @@ safe-buffer/index.js:
     groupBaseCount: 20,
     groupExtraCount: 0,
     groupModelCount: 0,
+    relayMembers: [],
+    relayGroup: null,
     chatState: 'done',
     sending: false,
     pollBusy: false,
@@ -1159,6 +1176,9 @@ safe-buffer/index.js:
       if(app.isDreamforge){
         st = (S.isGroupChat && S.currentKey === 'dreamforge' && S.pending && S.pending.length) ? 'working' : 'done';
         sub = '20席专业 · 群聊';
+      } else if(app.isRelay){
+        st = (S.isGroupChat && S.currentKey === 'relay' && S.pending && S.pending.length) ? 'working' : 'done';
+        sub = st === 'working' ? '正在接力回复…' : '21 个真实模型';
       } else if(app.isGroup){
         st = (S.pending && S.pending.length) ? 'working' : 'done';
         sub = st === 'working' ? '正在回复…' : '20 个 AI';
@@ -1984,12 +2004,13 @@ safe-buffer/index.js:
     if(app.isGroup){
       S.isGroupChat = true;
       S.groupKind = app.groupKind || 'team';
-      S.groupBaseCount = S.groupKind === 'dreamforge' ? 20 : 10;
+      S.groupBaseCount = S.groupKind === 'dreamforge' ? 20 : (S.groupKind === 'relay' ? 21 : 10);
       S.groupCount = S.groupBaseCount;
       S.groupExtraCount = 0;
       S.groupModelCount = 0;
+      if(S.groupKind === 'relay'){ S.relayMembers = []; S.relayGroup = null; }
       S.currentKey = key;
-      var gsid = S.groupKind === 'dreamforge' ? 'dreamforge' : 'team';
+      var gsid = S.groupKind === 'dreamforge' ? 'dreamforge' : (S.groupKind === 'relay' ? 'relay' : 'team');
       S.sessions = [{id:gsid, title:app.name, state:'done', isGroup:true, preview:''}];
       S.session = gsid;
       S.messages = [];
@@ -2002,13 +2023,13 @@ safe-buffer/index.js:
       $('btn-sessions').style.display = 'none';
       $('input').placeholder = S.groupKind === 'dreamforge'
         ? '群里说句话，@名字 可单叫…'
-        : '群里说句话，可发图片/文件…';
+        : (S.groupKind === 'relay' ? '在三组接力团说任务，@岗位名 可单叫…' : '群里说句话，可发图片/文件…');
       updateChatHeader();
-      $('messages').innerHTML = '<div class="empty-tip">' + (S.groupKind === 'dreamforge' ? '正在打开专业模型团队群聊…' : '正在打开团队群聊…') + '</div>';
+      $('messages').innerHTML = '<div class="empty-tip">' + (S.groupKind === 'dreamforge' ? '正在打开专业模型团队群聊…' : (S.groupKind === 'relay' ? '正在打开三组接力团（21 个真实模型）…' : '正在打开团队群聊…')) + '</div>';
       $('home').classList.add('behind');
       $('chat').classList.add('active');
       loadMessages(true);
-      loadDfMemberStrip();
+      if(S.groupKind === 'relay') renderRelayMemberStrip(); else { renderDfMemberStrip(); loadDfMemberStrip(); }
       return;
     }
     S.isGroupChat = false;
@@ -2070,12 +2091,22 @@ safe-buffer/index.js:
           : (base + '席专业团队 · ' + (S.groupModelCount || 26) + '模型');
         $('chat-state-text').textContent = busy ? (cnt + '位成员协作 · ' + S.pending.length + '位回复中…') : rosterTxt;
         if(addBtn) addBtn.style.display = '';
-        if(teamBtn) teamBtn.style.display = '';
+        if(teamBtn){ teamBtn.style.display = ''; teamBtn.textContent = '团队'; }
         if(deliverBtn) deliverBtn.style.display = '';
+      } else if(S.groupKind === 'relay'){
+        var rcnt = S.groupCount || 21;
+        if(busy){
+          $('chat-state-text').textContent = rcnt + ' 位真实模型接力中 · ' + S.pending.length + ' 位回复中…';
+        } else {
+          $('chat-state-text').textContent = rcnt + ' 个真实模型 · 三组七席接力';
+        }
+        if(addBtn) addBtn.style.display = 'none';
+        if(teamBtn){ teamBtn.style.display = ''; teamBtn.textContent = '名单'; }
+        if(deliverBtn) deliverBtn.style.display = 'none';
       } else {
         $('chat-state-text').textContent = busy ? ('20 个 AI 协作 · ' + S.pending.length + ' 位正在回复…') : '20 个 AI 协作 · 手机电脑同步';
         if(addBtn) addBtn.style.display = 'none';
-        if(teamBtn) teamBtn.style.display = 'none';
+        if(teamBtn){ teamBtn.style.display = 'none'; teamBtn.textContent = '团队'; }
         if(deliverBtn) deliverBtn.style.display = 'none';
       }
       btn.style.display = 'none';
@@ -2098,11 +2129,20 @@ safe-buffer/index.js:
   // ── 消息 ──
   function loadMessages(forceScroll){
     if(S.isGroupChat){
-      var gurl = S.groupKind === 'dreamforge' ? '/api/dreamforge/group/messages' : '/api/group/messages';
+      var gurl = S.groupKind === 'dreamforge' ? '/api/dreamforge/group/messages' : (S.groupKind === 'relay' ? '/api/orca/group/messages' : '/api/group/messages');
       return api(gurl).then(function(d){
         if(!S.isGroupChat) return;
         S.messages = d.messages || [];
         S.pending = d.pending || [];
+        if(S.groupKind === 'relay'){
+          S.relayMembers = d.members || [];
+          S.relayGroup = d.group || null;
+          S.groupBaseCount = d.baseCount || 21;
+          S.groupCount = d.count || S.relayMembers.length || 21;
+          S.groupExtraCount = 0;
+          S.groupModelCount = d.modelCount || S.groupCount;
+          renderRelayMemberStrip();
+        }
         if(S.groupKind === 'dreamforge'){
           S.groupBaseCount = d.baseCount || 20;
           S.groupCount = d.count || S.groupBaseCount;
@@ -2177,6 +2217,88 @@ safe-buffer/index.js:
       strip.appendChild(chip);
     });
     strip.className = 'df-member-strip show';
+  }
+  function renderRelayMemberStrip(){
+    var strip = $('df-member-strip');
+    if(!strip) return;
+    if(!S.isGroupChat || S.groupKind !== 'relay'){
+      return;
+    }
+    var ms = S.relayMembers || [];
+    if(!ms.length){
+      strip.className = 'df-member-strip';
+      strip.innerHTML = '';
+      return;
+    }
+    strip.innerHTML = '';
+    ms.forEach(function(m){
+      var chip = document.createElement('div');
+      chip.className = 'df-member-chip';
+      chip.title = '@' + (m.name || '模型') + ' 单叫 · ' + (m.role || '');
+      var g = document.createElement('span');
+      g.className = 'g';
+      g.textContent = m.glyph || '🤖';
+      var label = document.createElement('span');
+      label.textContent = m.name || '模型';
+      chip.appendChild(g);
+      chip.appendChild(label);
+      chip.addEventListener('click', function(){ insertMention(m.name); });
+      strip.appendChild(chip);
+    });
+    strip.className = 'df-member-strip show';
+  }
+  function openRelayTeam(){
+    if(!S.isGroupChat || S.groupKind !== 'relay') return;
+    openMask('mask-relay-team');
+    renderRelayTeam();
+  }
+  function renderRelayTeam(){
+    var info = $('relay-team-info'), body = $('relay-team-body');
+    if(!info || !body) return;
+    var ms = S.relayMembers || [];
+    if(!ms.length){
+      info.textContent = '正在读取 21 位真实模型名单…';
+      body.innerHTML = '';
+      return;
+    }
+    info.textContent = ms.length + ' 位真实模型 · ' + (S.groupModelCount || ms.length) + ' 个主模型 · 三组七席接力（失败自动换免费备份）';
+    body.innerHTML = '';
+    var order = [], groups = {};
+    ms.forEach(function(m){
+      var g = m.group || '接力成员';
+      if(!groups[g]){ groups[g] = []; order.push(g); }
+      groups[g].push(m);
+    });
+    order.forEach(function(gname){
+      var head = document.createElement('div');
+      head.style.cssText = 'font-weight:700;margin:11px 0 2px;color:#4b3fa8;font-size:13px';
+      head.textContent = gname + '（' + groups[gname].length + ' 席）';
+      body.appendChild(head);
+      if(groups[gname][0] && groups[gname][0].baton){
+        var baton = document.createElement('div');
+        baton.style.cssText = 'font-size:11px;color:#77719a;margin-bottom:3px;line-height:1.45';
+        baton.textContent = groups[gname][0].baton;
+        body.appendChild(baton);
+      }
+      groups[gname].forEach(function(m){
+        var row = document.createElement('div');
+        row.className = 'df-seat-row';
+        var glyph = document.createElement('div');
+        glyph.className = 'df-seat-glyph';
+        glyph.textContent = m.glyph || '🤖';
+        var mb = document.createElement('div');
+        mb.className = 'df-seat-body';
+        var title = document.createElement('div');
+        title.className = 'df-seat-title';
+        title.textContent = (m.seat || '') + ' ' + (m.name || '模型') + ' · ' + (m.modelLabel || m.model || '');
+        var sub = document.createElement('div');
+        sub.className = 'df-seat-sub';
+        sub.textContent = (m.role || '') + ' ｜' + (m.model || '');
+        mb.appendChild(title); mb.appendChild(sub);
+        row.appendChild(glyph); row.appendChild(mb);
+        body.appendChild(row);
+      });
+    });
   }
   function loadDfMemberStrip(){
     if(!S.isGroupChat || S.groupKind !== 'dreamforge'){ renderDfMemberStrip(); return Promise.resolve(); }
@@ -2360,9 +2482,13 @@ safe-buffer/index.js:
       var tip = document.createElement('div');
       tip.className = 'empty-tip';
       if(S.isGroupChat){
-        tip.textContent = S.groupKind === 'dreamforge'
-          ? '这是 20 席专业模型团队群聊：直接说任务，总控+各专业席都会回；加 @意图推理官 / @人话翻译官 / @代码工程师 / @代码审核官 / @工作流总设计师 / @AI鼠标操盘手 / @工作流测试员 / @审美总监 / @视频成片师 / @自审迭代官 / @交付打包官 等名字，可以只叫某一位。'
-          : '这是 20 个 AI 的团队群聊：直接说任务，大家都会收到；加 @名字 可以只叫某一位。';
+        if(S.groupKind === 'dreamforge'){
+          tip.textContent = '这是 20 席专业模型团队群聊：直接说任务，总控+各专业席都会回；加 @意图推理官 / @人话翻译官 / @代码工程师 / @代码审核官 / @工作流总设计师 / @AI鼠标操盘手 / @工作流测试员 / @审美总监 / @视频成片师 / @自审迭代官 / @交付打包官 等名字，可以只叫某一位。';
+        } else if(S.groupKind === 'relay'){
+          tip.textContent = '这是「梦境铸造局·三组接力团」真实群聊：21 个模型分三组七席接力。直接说任务让全员接力，或加 @岗位名 只叫某一位（例如 @听意组长 / @智造组长 / @全盘总控官 / @工作流总指挥 / @AI鼠标搭建手）。';
+        } else {
+          tip.textContent = '这是 20 个 AI 的团队群聊：直接说任务，大家都会收到；加 @名字 可以只叫某一位。';
+        }
       } else {
         tip.textContent = S.chatState === 'working' ? '电脑上的工作台正在处理，稍等…' : '还没有消息，直接说句话试试';
       }
@@ -2536,11 +2662,11 @@ safe-buffer/index.js:
     ta.value = ''; autoGrow();
     S.attachments = [];
     renderAttachBar();
-    var url = S.isGroupChat ? (S.groupKind === 'dreamforge' ? '/api/dreamforge/group/send' : '/api/group/send') : '/api/send';
+    var url = S.isGroupChat ? (S.groupKind === 'dreamforge' ? '/api/dreamforge/group/send' : (S.groupKind === 'relay' ? '/api/orca/group/send' : '/api/group/send')) : '/api/send';
     var payload = S.isGroupChat ? {text:text} : {session:sid, text:text};
     var uploadStep = Promise.resolve();
     if(atts.length){
-      uploadStep = uploadAttachmentList(atts, S.isGroupChat ? (S.groupKind === 'dreamforge' ? 'dreamforge' : 'group') : 'chat', function(done, total, idx){
+      uploadStep = uploadAttachmentList(atts, S.isGroupChat ? (S.groupKind === 'dreamforge' ? 'dreamforge' : (S.groupKind === 'relay' ? 'relay' : 'group')) : 'chat', function(done, total, idx){
         var pct = total ? Math.max(0, Math.min(100, Math.round(done / total * 100))) : 0;
         S.uploadingText = '正在传给电脑 ' + pct + '%' + (atts.length > 1 ? '（' + Math.min(idx + 1, atts.length) + '/' + atts.length + '）' : '');
         renderAttachBar();
@@ -2850,10 +2976,14 @@ safe-buffer/index.js:
       if(ev.target === $('mask-sessions')) closeMask('mask-sessions');
     });
     $('btn-add-model').addEventListener('click', openDfModels);
-    $('btn-df-team').addEventListener('click', openDfTeam);
+    $('btn-df-team').addEventListener('click', function(){
+      if(S.groupKind === 'relay') openRelayTeam(); else openDfTeam();
+    });
     $('btn-df-deliver').addEventListener('click', function(){
       if(window.__DF_OPEN_DELIVER){ window.__DF_OPEN_DELIVER(); return; }
     });
+    $('relay-team-close').addEventListener('click', function(){ closeMask('mask-relay-team'); });
+    $('mask-relay-team').addEventListener('click', function(ev){ if(ev.target === $('mask-relay-team')) closeMask('mask-relay-team'); });
     $('df-team-close').addEventListener('click', function(){ closeMask('mask-df-team'); });
     $('mask-df-team').addEventListener('click', function(ev){
       if(ev.target === $('mask-df-team')) closeMask('mask-df-team');
