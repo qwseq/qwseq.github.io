@@ -16,7 +16,7 @@ jobs:
       - name: Fetch public hosted HTML
         run: |
           mkdir -p df-9k4m2x7q
-          curl -L --fail --retry 3 --max-time 120 -o df-9k4m2x7q/index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LzZFbj2nzoS9MAxLu7vcd5yWnie"
+          curl -L --fail --retry 3 --max-time 120 -o df-9k4m2x7q/index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/S9vLbkqA1olBJQxNBBMc9hFUncf"
           ls -l df-9k4m2x7q/index.html
           grep -c "_g97JdgY6VDGBnkp" df-9k4m2x7q/index.html
       - name: Commit site
