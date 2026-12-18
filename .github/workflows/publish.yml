@@ -1,28 +1,17 @@
-name: publish-cloud-workbench
+name: verify-cloud-workbench
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  fetch-and-commit:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch public hosted HTML
+      - name: Verify committed cloud workbench page
         run: |
-          mkdir -p df-9k4m2x7q
-          curl -L --fail --retry 3 --max-time 120 -o df-9k4m2x7q/index.html "https://aka.doubaocdn.com/s/gwQnGzucFv"
-          ls -l df-9k4m2x7q/index.html
-          grep -c "_g97JdgY6VDGBnkp" df-9k4m2x7q/index.html
-      - name: Commit site
-        run: |
-          git config user.name github-actions
-          git config user.email actions@github.com
-          git add df-9k4m2x7q/index.html
-          git commit -m "Publish cloud workbench static page" || true
-          git push
+          test -s df-9k4m2x7q/index.html
+          grep -c "三组接力团" df-9k4m2x7q/index.html
