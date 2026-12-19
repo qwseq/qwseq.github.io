@@ -370,6 +370,29 @@ button,input,textarea{font-family:inherit;}
   .mouse-manual .mbtn{min-height:38px;padding:8px 12px;flex:0 0 auto;}
   .mouse-history{margin-top:8px;font-size:11.5px;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 9px;min-height:34px;line-height:1.65;word-break:break-all;}
   .mouse-warn{font-size:11px;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:7px 9px;margin-top:8px;line-height:1.5;}
+/* ── AI实时监控（Live 直播看屏）── */
+  #mask-live .sheet{max-height:94vh;overflow-y:auto;}
+  .live-view{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0b1020;border:1px solid rgba(148,163,184,.45);box-shadow:0 10px 30px rgba(15,23,42,.28);touch-action:manipulation;cursor:crosshair;user-select:none;}
+  .live-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b1020;display:none;}
+  .live-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:13px;text-align:center;padding:18px;line-height:1.6;}
+  .live-badge{position:absolute;left:10px;top:8px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.5px;padding:4px 8px;border-radius:999px;background:rgba(100,116,139,.92);color:#fff;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .live-badge.live{background:rgba(239,68,68,.94);}
+  .live-badge i{width:6px;height:6px;border-radius:50%;background:#fff;display:inline-block;}
+  .live-badge.live i{animation:livePulse 1.1s infinite;}
+  @keyframes livePulse{0%{opacity:1;}50%{opacity:.25;}100%{opacity:1;}}
+  .live-meta{position:absolute;left:10px;bottom:8px;font-size:11px;color:#e2e8f0;background:rgba(15,23,42,.68);border-radius:8px;padding:4px 8px;pointer-events:none;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .live-cursor{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fb7185;border:2px solid #fff;box-shadow:0 0 0 4px rgba(251,113,133,.28),0 0 12px rgba(251,113,133,.85);left:50%;top:50%;transition:left .12s linear,top .12s linear;pointer-events:none;display:none;}
+  .live-actions{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;margin-top:10px;}
+  .live-actions .mbtn{font-size:12.5px;padding:11px 4px;}
+  .live-events{margin-top:8px;font-size:11.5px;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 9px;min-height:34px;line-height:1.65;word-break:break-all;}
+  .live-bar{display:none;align-items:center;gap:8px;padding:7px 12px;background:linear-gradient(90deg,#0f172a,#164e63);color:#e0f2fe;font-size:12px;border-bottom:1px solid rgba(148,163,184,.3);}
+  .live-bar.show{display:flex;}
+  .live-bar .lb-dot{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex:0 0 auto;}
+  .live-bar.on .lb-dot{background:#f87171;box-shadow:0 0 0 4px rgba(248,113,113,.22);animation:livePulse 1.2s infinite;}
+  .live-bar.live-bar-on .lb-dot{background:#f87171;}
+  .live-bar .lb-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .live-bar button{border:0;border-radius:9px;background:#22d3ee;color:#083344;font-size:12px;font-weight:800;padding:6px 10px;flex:0 0 auto;cursor:pointer;}
+  #btn-live-watch{background:#0f172a;color:#e0f2fe;border:1px solid rgba(34,211,238,.5);}
 
 #auth-mask{display:none!important;}
 </style>
@@ -422,10 +445,16 @@ button,input,textarea{font-family:inherit;}
       <div class="chat-title" id="chat-title">总管</div>
       <div class="chat-state" id="chat-state"><span class="dot"></span><span id="chat-state-text">与电脑工作台同步</span></div>
     </div>
+    <button class="session-btn" id="btn-live-watch" type="button" style="display:none">📹 监看</button>
     <button class="session-btn" id="btn-sessions" type="button">会话</button>
     <button class="session-btn" id="btn-df-team" type="button" style="display:none">团队</button>
     <button class="session-btn" id="btn-df-deliver" type="button" style="display:none">交付</button>
     <button class="session-btn" id="btn-add-model" type="button" style="display:none">＋加模型</button>
+  </div>
+  <div class="live-bar" id="relay-live-bar">
+    <span class="lb-dot"></span>
+    <span class="lb-text" id="relay-live-text">📹 AI实时监控 · 待机（三组接力团可实时看屏并用AI鼠标操控）</span>
+    <button type="button" id="relay-live-open">打开监看</button>
   </div>
   <div class="df-member-strip" id="df-member-strip"></div>
   <div class="messages" id="messages"></div>
@@ -580,6 +609,45 @@ button,input,textarea{font-family:inherit;}
   </div>
 </div>
 
+<!-- ───── 插件：AI实时监控（直播看屏 + 操控） ───── -->
+<div class="mask" id="mask-live">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>📹 AI实时监控 · 直播看电脑</h3>
+    <div class="sheet-sub">参考 GitHub 开源项目 Freefall 的 Live mode：像打视频一样持续看电脑屏幕，画面有明显变化才记事件；三组接力团和手机都能实时看屏 + 用 AI 鼠标直接操控。画面大约 1–2 帧/秒，省流量也不卡。</div>
+    <div class="tool-status"><span class="dot" id="live-dot"></span><span id="live-status">正在开启实时监控…</span></div>
+    <div class="live-view" id="live-view">
+      <img id="live-img" alt="电脑屏幕实时画面">
+      <div class="live-placeholder" id="live-placeholder">正在连接电脑屏幕直播…</div>
+      <div class="live-badge" id="live-badge"><i></i><span id="live-badge-text">待机</span></div>
+      <div class="live-meta" id="live-meta">等待第一帧…</div>
+      <div class="live-cursor" id="live-cursor"></div>
+    </div>
+    <div class="live-actions">
+      <button class="mbtn primary" id="live-toggle" type="button">⏹ 停止直播</button>
+      <button class="mbtn" id="live-notify" type="button">📣 通知接力群</button>
+      <button class="mbtn ok" id="live-refresh" type="button">↻ 刷新</button>
+    </div>
+    <div class="mouse-readout">
+      <span>观众：<b id="live-viewers">—</b></span>
+      <span>变化：<b id="live-changes">0</b></span>
+      <span>光标：<b id="live-cursor-txt">—</b></span>
+    </div>
+    <div class="mouse-controls">
+      <button class="mbtn primary" id="live-click" type="button">🖱️ 左键点击</button>
+      <button class="mbtn" id="live-dclick" type="button">⚡ 双击</button>
+      <button class="mbtn warn" id="live-rclick" type="button">☝️ 右键</button>
+    </div>
+    <div class="mouse-controls two">
+      <button class="mbtn ok" id="live-scroll-up" type="button">▲ 向上滚动</button>
+      <button class="mbtn ok" id="live-scroll-down" type="button">▼ 向下滚动</button>
+    </div>
+    <div class="live-events" id="live-events">画面有变化时，这里会列出最近的变化事件；三组接力团可用 wb_live.ps1 observe 看同一帧。</div>
+    <div class="mouse-warn">大白话：上面这块就是电脑屏幕的“直播画面”，画面变了才记一笔；点画面一下把光标移过去、连点两下直接左键点击，下面按钮可点击/滚动。安全提醒：不要用它点登录框、验证码、支付或 UAC 提权窗口，这类窗口请本人操作。</div>
+    <button class="btn ghost" id="live-close" type="button" style="margin-top:8px">关闭直播</button>
+  </div>
+</div>
+
 <!-- ───── 设置 ───── -->
 <div class="mask" id="mask-settings">
   <div class="sheet">
@@ -639,7 +707,8 @@ button,input,textarea{font-family:inherit;}
       <li>桌面会出现「工作台」图标，点开就是全屏桌面，没有浏览器地址栏。</li>
       <li>点任意机器人图标进入聊天；发出去的话会同步到电脑上的 Orca 工作台，电脑上的回复这里也会实时显示。</li>
       <li>桌面第一个<b>「团队群聊」</b>图标：把消息同时发给 20 个 AI，回复按机器人名字汇总在同一个群里；消息里加 <b>@某位名字</b> 可以只叫那位。第二个<b>「专业模型团队」</b>图标：20 席专业模型团队群聊（总控 + 意图/人话/拆解/代码/审核/工作流设计/搭建指挥/AI鼠标/测试/审美/提示词/视频/图片/质检/Bug/记忆/自审迭代/交付/手机版同步），支持 @名字 单叫和右上角「团队」「＋加模型」。第三个<b>「三组接力团」</b>图标：直连电脑 Orca 里真实的 21 个模型 bot（三组七席，听意→智造→自审交付接力），主管单席派单模式（普通消息只唤醒主管，其余20席休息），支持右上角「名单」看 21 个模型和 @岗位名 单叫。</li>
-      <li><b>「AI鼠标」插件：</b>桌面插件区第一个 🖱️ 图标。点开是电脑屏幕地图：点一下把电脑光标移过去，连点两下移过去并左键点击；下面有左键、双击、右键、向上/向下滚动和精确 X/Y 移动。后台走本机 AutoHotkey v2 引擎（直控模式，已用私有令牌鉴权）。</li>
+      <li><b>「AI鼠标」插件：</b>桌面插件区 🖱️ 图标。点开是电脑屏幕地图：点一下把电脑光标移过去，连点两下移过去并左键点击；下面有左键、双击、右键、向上/向下滚动和精确 X/Y 移动。后台走本机 AutoHotkey v2 引擎（直控模式，已用私有令牌鉴权）。</li>
+      <li><b>「AI实时监控」插件：</b>桌面插件区 📹 图标，像打视频一样持续看电脑屏幕（约 1–2 帧/秒，画面变化记事件）；点画面即可移动/点击，下面按钮可点击、双击、右键、滚动。三组接力团群聊顶部也有「📹 监看」按钮和状态条，接力团 bot 可用 <b>wb_live.ps1 observe</b> 看最新帧、用 <b>wb_mouse.ps1</b> 操控电脑。</li>
       <li>聊天输入框左边有 <b>🖼️ 图片</b> 和 <b>📎 文件</b> 两个按钮：选了图片或文件后先在上方预览，可删掉重选，点发送后会存到电脑工作台并把路径告诉机器人；大图片会自动压缩再传。</li>
       <li><b>双向传文件：</b>机器人回复里写了电脑上的图片/视频/文档路径，手机聊天里会自动出现缩略图或下载卡片；电脑上的文件也可以复制到电脑文件夹 <b>workbench-phone\sendbox</b>，手机点桌面插件「文件互传」就能一键保存到手机，手机也能从那里上传文件到电脑。</li>
       <li><b>模型中心（桌面插件）：</b>手机点「模型中心」可看 20 个机器人当前用的模型和推理强度、今日用量，直接换模型、调强度；点「💰 剩余额度」能看魔搭还可用多少魔豆（实时）、Cloudflare 剩余神经元（本机未调用时按免费额度推算）和 OpenCode 免费额度；还能从模型目录新增模型，下一轮对话生效。</li>
@@ -1080,6 +1149,7 @@ safe-buffer/index.js:
     {key:'AI鼠标操作手', name:'AI鼠标操作手', desc:'界面真跑', glyph:'🖱️', bg:'linear-gradient(145deg,#a3e635 0%,#4d7c0f 100%)'}
   ];
   var PLUGINS = [
+    {key:'live', name:'AI实时监控', desc:'直播看屏 · 接力监看', glyph:'📹', bg:'linear-gradient(145deg,#22d3ee 0%,#0f172a 68%,#7c3aed 100%)'},
     {key:'mouse', name:'AI鼠标', desc:'直控 · 点击/滚动', glyph:'🖱️', bg:'linear-gradient(145deg,#a3e635 0%,#0f766e 100%)'},
     {key:'models', name:'模型中心', desc:'换模型 · 调强度 · 额度', glyph:'🤖', bg:'linear-gradient(145deg,#8b7dff 0%,#4f46e5 55%,#7c3aed 100%)'},
     {key:'files', name:'文件互传', desc:'电脑 ↔ 手机', glyph:'📁', bg:'linear-gradient(145deg,#3ee2c4 0%,#2f9df6 100%)'},
@@ -1314,6 +1384,7 @@ safe-buffer/index.js:
       '</button>';
   }
   function openPlugin(key){
+    if(key === 'live') return openLive();
     if(key === 'mouse') return openMouse();
     if(key === 'models') return openModels();
     if(key === 'files') return openFiles();
@@ -2124,6 +2195,7 @@ safe-buffer/index.js:
     }).then(function(d){
       S.mouseReq = Math.max(0, (S.mouseReq || 1) - 1);
       renderMouseStatus(d.status || S.mouse, mouseActionLabel(d.result));
+      if(d.status && $('mask-live') && $('mask-live').classList.contains('open')) renderLiveCursor(d.status);
       return d;
     }).catch(function(e){
       S.mouseReq = Math.max(0, (S.mouseReq || 1) - 1);
@@ -2162,6 +2234,248 @@ safe-buffer/index.js:
     if(amt > 15) amt = 15;
     $('mouse-scroll-amount').value = amt;
     mousePost('scroll', {direction:dir, amount:amt, stepDelayMs:45});
+  }
+
+  // ── 插件：AI实时监控（直播看屏 + 操控）──
+  function liveCursorLabel(st){
+    if(!st || st.cursorX == null) return '—';
+    return '(' + st.cursorX + ', ' + st.cursorY + ')';
+  }
+  function renderLiveCursor(st){
+    var cur = $('live-cursor');
+    if(!cur) return;
+    var lw = (st && st.logicalW) || (S.mouse && S.mouse.logicalW) || 1707;
+    var lh = (st && st.logicalH) || (S.mouse && S.mouse.logicalH) || 960;
+    if(st && st.cursorX != null && st.cursorX >= 0){
+      cur.style.left = ((st.cursorX / Math.max(1, lw - 1)) * 100) + '%';
+      cur.style.top = ((st.cursorY / Math.max(1, lh - 1)) * 100) + '%';
+      cur.style.display = 'block';
+    } else {
+      cur.style.display = 'none';
+    }
+    if($('live-cursor-txt')) $('live-cursor-txt').textContent = liveCursorLabel(st);
+  }
+  function renderRelayLiveBar(st){
+    var bar = $('relay-live-bar'), txt = $('relay-live-text');
+    if(!bar || !txt) return;
+    var show = !!(S.isGroupChat && S.groupKind === 'relay');
+    bar.classList.toggle('show', show);
+    if(!show) return;
+    var active = !!(st && st.active);
+    bar.classList.toggle('live-bar-on', active);
+    if(active){
+      var viewers = (st.viewers || []).map(function(v){ return v === 'panel' ? '本机' : v; }).join('、') || '本机';
+      txt.textContent = '📹 AI实时监控直播中 · ' + (st.fpsActual || st.fpsTarget || 1) + ' fps · 第 ' + (st.frames || 0) + ' 帧 · 观众：' + viewers + ' · 三组接力团可看屏并用AI鼠标操控';
+    } else {
+      txt.textContent = '📹 AI实时监控 · 待机（三组接力团可实时看屏并用AI鼠标操控）';
+    }
+  }
+  function renderLiveStatus(st){
+    if(st && st.ok !== false){
+      S.live = st;
+      S.liveActive = !!st.active;
+    }
+    st = S.live || {};
+    var dot = $('live-dot'), txt = $('live-status');
+    if(st.ok === false){
+      dot.style.background = '#f59e0b';
+      txt.textContent = '实时监控不可用：' + (st.error || '电脑端未响应');
+      return;
+    }
+    var active = !!st.active;
+    dot.style.background = active ? '#ef4444' : '#94a3b8';
+    if(active){
+      txt.textContent = '直播中 · ' + (st.fpsActual || st.fpsTarget || 1) + ' fps · 第 ' + (st.frames || 0) + ' 帧 · ' + (st.width || 960) + '×' + (st.height || 540) + ' · 抓帧 ' + (st.captureMs || 0) + 'ms';
+    } else {
+      txt.textContent = '已停止 · 点「开始实时监控」继续直播';
+    }
+    var badge = $('live-badge');
+    badge.classList.toggle('live', active);
+    $('live-badge-text').textContent = active ? 'LIVE' : '待机';
+    var meta = $('live-meta');
+    if(active || st.lastFrameAt){
+      meta.textContent = (active ? '帧 #' + (st.frameSeq || 0) : '快照') + ' · 变化 ' + (st.lastChange == null ? 0 : st.lastChange) + ' · ' + (st.lastFrameAt ? fmtTime(st.lastFrameAt) : '等待第一帧');
+    } else {
+      meta.textContent = '等待第一帧…';
+    }
+    $('live-changes').textContent = String(st.changes || 0);
+    var vlist = (st.viewers || []).map(function(v){ return v === 'panel' ? '本机' : v; });
+    $('live-viewers').textContent = vlist.length ? vlist.join('、') : '无';
+    renderLiveCursor(st);
+    var toggle = $('live-toggle');
+    if(toggle){
+      toggle.textContent = active ? '⏹ 停止直播' : '▶ 开始实时监控';
+      toggle.className = 'mbtn ' + (active ? 'primary' : 'ok');
+    }
+    var evBox = $('live-events');
+    var evs = st.events || [];
+    if(evBox){
+      if(evs.length){
+        evBox.innerHTML = evs.slice(-3).reverse().map(function(ev){
+          var act = ev.lastMouseAction && ev.lastMouseAction.out ? (' · 鼠标 ' + escapeHtml(mouseActionLabel(ev.lastMouseAction.out))) : '';
+          return '<div>' + escapeHtml(fmtTime(ev.at)) + ' · 变化 ' + escapeHtml(ev.change) + ' · 帧 #' + escapeHtml(ev.frameSeq) + ' · 光标 (' + escapeHtml(ev.cursorX) + ',' + escapeHtml(ev.cursorY) + ')' + act + '</div>';
+        }).join('');
+      } else {
+        evBox.textContent = '暂时还没有明显画面变化；画面一变就会记在这里（三组接力团可用 wb_live.ps1 observe 看同一帧）。';
+      }
+    }
+    var la = st.lastAction && st.lastAction.out ? mouseActionLabel(st.lastAction.out) : '';
+    if(la){ $('live-meta').title = '最近鼠标动作：' + la; }
+    renderRelayLiveBar(st);
+    if(S.isGroupChat && S.groupKind === 'relay') updateChatHeader();
+  }
+  function liveFetchFrame(){
+    var url = '/api/live/frame.jpg?viewer=panel&w=960&q=55&_=' + Date.now();
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } }, 16000);
+    return fetch(url, {headers:{'X-Token':S.token}, cache:'no-store', signal:ctrl ? ctrl.signal : undefined}).then(function(r){
+      clearTimeout(timer);
+      if(!r.ok) throw new Error('抓帧失败 HTTP ' + r.status);
+      return r.blob();
+    }).then(function(blob){
+      if(!blob || !blob.size) throw new Error('收到空画面');
+      var old = S.liveObjUrl;
+      var obj = URL.createObjectURL(blob);
+      S.liveObjUrl = obj;
+      var img = $('live-img');
+      img.src = obj;
+      img.style.display = 'block';
+      $('live-placeholder').style.display = 'none';
+      S.liveGotAt = Date.now();
+      if(old){ setTimeout(function(){ try{ URL.revokeObjectURL(old); }catch(e){} }, 900); }
+      return true;
+    }).catch(function(e){
+      clearTimeout(timer);
+      if(e && e.name === 'AbortError') return false;
+      throw e;
+    });
+  }
+  function liveTick(){
+    if(!$('mask-live').classList.contains('open')) return;
+    if(S.liveReqBusy){ S.liveTimer = setTimeout(liveTick, 380); return; }
+    S.liveReqBusy = true;
+    var t0 = Date.now();
+    api('/api/live/status?viewer=panel').then(function(st){
+      renderLiveStatus(st);
+      st = S.live || {};
+      var need = !!S.liveForce || (st.active && st.frameSeq !== S.liveFrameSeq) || (!st.active && !S.liveObjUrl);
+      if(need){
+        S.liveForce = false;
+        return liveFetchFrame().then(function(){ S.liveFrameSeq = (st.frameSeq == null ? 0 : st.frameSeq); });
+      }
+    }).catch(function(e){
+      if(e.message === 'unauthorized') return;
+      var txt = $('live-status'), dot = $('live-dot');
+      if(txt) txt.textContent = '直播连接中断：' + e.message + '（会自动重连）';
+      if(dot) dot.style.background = '#f59e0b';
+    }).finally(function(){
+      S.liveReqBusy = false;
+      if($('mask-live').classList.contains('open')){
+        var gap = Math.max(420, 760 - (Date.now() - t0));
+        S.liveTimer = setTimeout(liveTick, gap);
+      }
+    });
+  }
+  function liveStartFromUi(){
+    var btn = $('live-toggle');
+    if(btn) btn.disabled = true;
+    return api('/api/live/start?viewer=panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({viewer:'panel', fps:2, width:960, quality:55})}).then(function(st){
+      if(btn) btn.disabled = false;
+      S.liveFrameSeq = -1; S.liveForce = true;
+      renderLiveStatus(st);
+      if(S.liveTimer){ clearTimeout(S.liveTimer); S.liveTimer = null; }
+      if($('mask-live').classList.contains('open')) liveTick();
+      return st;
+    }).catch(function(e){
+      if(btn) btn.disabled = false;
+      if(e.message !== 'unauthorized'){
+        $('live-dot').style.background = '#f59e0b';
+        $('live-status').textContent = '开启实时监控失败：' + e.message;
+        $('live-placeholder').style.display = 'flex';
+        $('live-placeholder').textContent = '实时监控开启失败：' + e.message + '（可点「刷新」重试）';
+      }
+    });
+  }
+  function liveStopFromUi(closeAfter){
+    var btn = $('live-toggle');
+    if(btn) btn.disabled = true;
+    return api('/api/live/stop?viewer=panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({viewer:'panel'})}).then(function(st){
+      if(btn) btn.disabled = false;
+      st.active = false;
+      renderLiveStatus(st);
+      if(closeAfter) return st;
+      S.liveFrameSeq = -1; S.liveForce = true;
+      if(S.liveTimer){ clearTimeout(S.liveTimer); S.liveTimer = null; }
+      if($('mask-live').classList.contains('open')) liveTick();
+      return st;
+    }).catch(function(e){
+      if(btn) btn.disabled = false;
+      if(e.message !== 'unauthorized' && !closeAfter) toast('停止直播失败：' + e.message);
+    });
+  }
+  function openLive(source){
+    S.liveSource = source || 'panel';
+    S.liveFrameSeq = -1;
+    S.liveForce = true;
+    S.liveReqBusy = false;
+    S.liveGotAt = 0;
+    if(S.liveTimer){ clearTimeout(S.liveTimer); S.liveTimer = null; }
+    if(S.liveObjUrl){ try{ URL.revokeObjectURL(S.liveObjUrl); }catch(e){} S.liveObjUrl = ''; }
+    var img = $('live-img');
+    img.removeAttribute('src'); img.style.display = 'none';
+    $('live-placeholder').style.display = 'flex';
+    $('live-placeholder').textContent = '正在连接电脑屏幕直播…';
+    $('live-status').textContent = '正在开启实时监控…';
+    $('live-dot').style.background = '#f59e0b';
+    $('live-cursor').style.display = 'none';
+    $('live-badge').classList.remove('live');
+    $('live-badge-text').textContent = '待机';
+    $('live-meta').textContent = '等待第一帧…';
+    openMask('mask-live');
+    liveStartFromUi();
+  }
+  function closeLive(){
+    if(S.liveTimer){ clearTimeout(S.liveTimer); S.liveTimer = null; }
+    S.liveReqBusy = false;
+    if(S.liveObjUrl){ try{ URL.revokeObjectURL(S.liveObjUrl); }catch(e){} S.liveObjUrl = ''; }
+    var img = $('live-img');
+    if(img){ img.removeAttribute('src'); img.style.display = 'none'; }
+    closeMask('mask-live');
+    api('/api/live/stop?viewer=panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({viewer:'panel'})}).then(function(st){
+      if(st && st.ok){ st.active = false; S.live = st; S.liveActive = false; renderRelayLiveBar(st); if(S.isGroupChat && S.groupKind === 'relay') updateChatHeader(); }
+    }).catch(function(){ S.liveActive = false; });
+  }
+  function livePadPoint(ev){
+    var pad = $('live-view'), r = pad.getBoundingClientRect();
+    var lw = (S.live && S.live.logicalW) || (S.mouse && S.mouse.logicalW) || 1707;
+    var lh = (S.live && S.live.logicalH) || (S.mouse && S.mouse.logicalH) || 960;
+    var fx = Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width)));
+    var fy = Math.max(0, Math.min(1, (ev.clientY - r.top) / Math.max(1, r.height)));
+    return {x: Math.round(fx * (lw - 1)), y: Math.round(fy * (lh - 1))};
+  }
+  function refreshRelayLiveStatus(){
+    if(!S.token || !S.isGroupChat || S.groupKind !== 'relay' || $('mask-live').classList.contains('open')) return;
+    if(S.relayLiveBusy) return;
+    S.relayLiveBusy = true;
+    api('/api/live/status?viewer=relay-group').then(function(st){
+      renderRelayLiveBar(st);
+      if(S.isGroupChat && S.groupKind === 'relay') updateChatHeader();
+    }).catch(function(){}).finally(function(){ S.relayLiveBusy = false; });
+  }
+  function liveNotifyGroup(){
+    var st = S.live || {};
+    var seq = st.active ? ('帧 #' + (st.frameSeq || 0) + '，' + (st.fpsActual || st.fpsTarget || 1) + ' fps') : '待机快照';
+    var text = '【实时监控已开启】工作台「AI实时监控」直播看屏已就绪（' + seq + '）。三组接力团需要看屏时：先运行 C:\\Users\\wz183\\Doubao\\tools\\aimouse\\wb_live.ps1 observe 获取最新屏幕画面（会存到 latest.jpg 并返回帧号/变化分/光标坐标/最近鼠标动作）；需要操控电脑时运行 wb_mouse.ps1 move/click/scroll（逻辑坐标 1707×960）。主管按需派给对口专员，不要空转。';
+    var btn = $('live-notify');
+    if(btn) btn.disabled = true;
+    api('/api/orca/group/send', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:text})}).then(function(d){
+      if(btn) btn.disabled = false;
+      if(d && d.ok) toast('已通知三组接力群：可用 wb_live.ps1 看屏');
+      else toast('通知失败：' + ((d && d.error) || '未知错误'));
+    }).catch(function(e){
+      if(btn) btn.disabled = false;
+      if(e.message !== 'unauthorized') toast('通知失败：' + e.message);
+    });
   }
 
   // ── 打开 App / 聊天 ──
@@ -2252,8 +2566,9 @@ safe-buffer/index.js:
       $('chat-title').innerHTML = titleHtml;
       var busy = S.pending && S.pending.length;
       stEl.className = 'chat-state ' + (busy ? 'working' : 'done');
-      var addBtn = $('btn-add-model'), teamBtn = $('btn-df-team'), deliverBtn = $('btn-df-deliver');
+      var addBtn = $('btn-add-model'), teamBtn = $('btn-df-team'), deliverBtn = $('btn-df-deliver'), liveBtn = $('btn-live-watch');
       if(S.groupKind === 'dreamforge'){
+        if(liveBtn) liveBtn.style.display = 'none';
         var base = S.groupBaseCount || 20;
         var extra = S.groupExtraCount || 0;
         var cnt = S.groupCount || (base + extra);
@@ -2271,12 +2586,15 @@ safe-buffer/index.js:
         if(busy){
           $('chat-state-text').textContent = rcnt + ' 席接力中 · ' + S.pending.length + ' 位回复中…';
         } else {
-          $('chat-state-text').textContent = rcnt + ' 席 · 候补 ' + standbyN + ' · 主管单席派单';
+          $('chat-state-text').textContent = rcnt + ' 席 · 候补 ' + standbyN + ' · 主管单席派单' + (S.live && S.live.active ? ' · 📹直播中' : '');
         }
         if(addBtn) addBtn.style.display = 'none';
         if(teamBtn){ teamBtn.style.display = ''; teamBtn.textContent = '名单'; }
         if(deliverBtn) deliverBtn.style.display = 'none';
+        if(liveBtn){ liveBtn.style.display = ''; liveBtn.textContent = '📹 监看'; }
+        renderRelayLiveBar(S.live);
       } else {
+        if(liveBtn) liveBtn.style.display = 'none';
         $('chat-state-text').textContent = busy ? ('20 个 AI 协作 · ' + S.pending.length + ' 位正在回复…') : '20 个 AI 协作 · 手机电脑同步';
         if(addBtn) addBtn.style.display = 'none';
         if(teamBtn){ teamBtn.style.display = 'none'; teamBtn.textContent = '团队'; }
@@ -2289,6 +2607,8 @@ safe-buffer/index.js:
     if($('btn-add-model')) $('btn-add-model').style.display = 'none';
     if($('btn-df-team')) $('btn-df-team').style.display = 'none';
     if($('btn-df-deliver')) $('btn-df-deliver').style.display = 'none';
+    if($('btn-live-watch')) $('btn-live-watch').style.display = 'none';
+    renderRelayLiveBar(S.live);
     if(so && so.isGroup) titleHtml += ' <span class="tag">群聊</span>';
     $('chat-title').innerHTML = titleHtml;
     stEl.className = 'chat-state ' + (S.chatState || 'done');
@@ -3019,6 +3339,10 @@ safe-buffer/index.js:
     var p;
     if(chatOpen){
       p = loadMessages();
+      if(S.isGroupChat && S.groupKind === 'relay'){
+        S.tickN = (S.tickN || 0) + 1;
+        if(S.tickN % 3 === 0) refreshRelayLiveStatus();
+      }
     } else {
       p = loadHome(true);
     }
@@ -3182,6 +3506,39 @@ safe-buffer/index.js:
       if(!isFinite(x) || !isFinite(y)){ toast('请先填 X 和 Y 坐标，或直接点上面的屏幕地图'); return; }
       mousePost('move', {x:x, y:y, durationMs:260});
     });
+
+    // AI实时监控（直播看屏 + 操控）
+    $('live-close').addEventListener('click', closeLive);
+    $('mask-live').addEventListener('click', function(ev){ if(ev.target === $('mask-live')) closeLive(); });
+    $('live-toggle').addEventListener('click', function(){
+      if(S.live && S.live.active) liveStopFromUi(false);
+      else liveStartFromUi();
+    });
+    $('live-refresh').addEventListener('click', function(){
+      S.liveForce = true; S.liveFrameSeq = -1;
+      if(S.liveTimer){ clearTimeout(S.liveTimer); S.liveTimer = null; }
+      if(!S.liveReqBusy) liveTick(); else toast('正在刷新画面…');
+    });
+    $('live-notify').addEventListener('click', liveNotifyGroup);
+    $('live-click').addEventListener('click', function(){ mousePost('click', {button:'left', count:1}); });
+    $('live-dclick').addEventListener('click', function(){ mousePost('dclick', {}); });
+    $('live-rclick').addEventListener('click', function(){ mousePost('rclick', {}); });
+    $('live-scroll-up').addEventListener('click', function(){ mousePost('scroll', {direction:'up', amount:3, stepDelayMs:45}); });
+    $('live-scroll-down').addEventListener('click', function(){ mousePost('scroll', {direction:'down', amount:3, stepDelayMs:45}); });
+    $('live-view').addEventListener('click', function(ev){
+      var pt = livePadPoint(ev);
+      if(S.liveTapTimer){
+        clearTimeout(S.liveTapTimer); S.liveTapTimer = null;
+        mousePost('click', {x:pt.x, y:pt.y, button:'left', count:1});
+      } else {
+        S.liveTapTimer = setTimeout(function(){
+          S.liveTapTimer = null;
+          mousePost('move', {x:pt.x, y:pt.y, durationMs:220});
+        }, 270);
+      }
+    });
+    $('btn-live-watch').addEventListener('click', function(){ openLive('relay-group'); });
+    $('relay-live-open').addEventListener('click', function(){ openLive('relay-group'); });
 
     // 便签与快捷工具
     $('notes-input').addEventListener('input', function(){ setNote(this.value); renderWidgets(); });
