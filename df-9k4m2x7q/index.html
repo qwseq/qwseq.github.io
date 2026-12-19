@@ -347,6 +347,29 @@ button,input,textarea{font-family:inherit;}
 .df-member-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#4b3fa8;background:#f0edff;border:1px solid #e0d9ff;border-radius:999px;padding:5px 10px;cursor:pointer;user-select:none;-webkit-user-select:none;}
 .df-member-chip:active{background:#e4ddff;}
 .df-member-chip .g{font-size:13px;}
+/* ── AI鼠标直控面板 ── */
+  #mask-mouse .sheet{max-height:90vh;overflow-y:auto;}
+  .mouse-pad{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#0f172a 0%,#1e293b 58%,#0b3b38 100%);border:1px solid rgba(148,163,184,.4);box-shadow:inset 0 0 28px rgba(0,0,0,.35);touch-action:manipulation;cursor:crosshair;user-select:none;}
+  .mouse-pad::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(148,163,184,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.16) 1px,transparent 1px);background-size:12.5% 12.5%;pointer-events:none;}
+  .mouse-pad-cursor{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fb7185;border:2px solid #fff;box-shadow:0 0 0 5px rgba(251,113,133,.25),0 0 14px rgba(251,113,133,.8);left:50%;top:50%;transition:left .12s linear,top .12s linear;pointer-events:none;}
+  .mouse-pad-tip{position:absolute;left:10px;right:10px;bottom:8px;text-align:center;font-size:11px;color:rgba(226,232,240,.86);background:rgba(15,23,42,.55);border-radius:8px;padding:4px 8px;pointer-events:none;}
+  .mouse-pad-label{position:absolute;left:10px;top:8px;font-size:10.5px;color:rgba(125,211,252,.9);letter-spacing:.4px;pointer-events:none;}
+  .mouse-readout{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#475569;background:#f7f5ff;border:1px solid #ece8fa;border-radius:11px;padding:8px 10px;margin-top:8px;line-height:1.5;}
+  .mouse-readout b{color:#0f766e;}
+  .mouse-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+  .mouse-controls.two{grid-template-columns:repeat(2,1fr);}
+  .mbtn{border:0;border-radius:12px;padding:11px 6px;font-size:13px;font-weight:700;background:#eef2ff;color:#4338ca;cursor:pointer;min-height:44px;}
+  .mbtn:active{filter:brightness(.94);}
+  .mbtn.primary{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.28);}
+  .mbtn.warn{background:#fff1f2;color:#be123c;}
+  .mbtn.ok{background:#ecfdf5;color:#047857;}
+  .mbtn:disabled{opacity:.5;}
+  .mouse-manual{display:flex;gap:6px;align-items:center;margin-top:9px;}
+  .mouse-manual input{width:0;flex:1;min-width:0;border:1px solid #e2def3;border-radius:10px;padding:9px 8px;font-size:13px;background:#fff;color:var(--ink);box-sizing:border-box;}
+  .mouse-manual input.small{flex:0 0 62px;text-align:center;}
+  .mouse-manual .mbtn{min-height:38px;padding:8px 12px;flex:0 0 auto;}
+  .mouse-history{margin-top:8px;font-size:11.5px;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 9px;min-height:34px;line-height:1.65;word-break:break-all;}
+  .mouse-warn{font-size:11px;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:7px 9px;margin-top:8px;line-height:1.5;}
 
 #auth-mask{display:none!important;}
 </style>
@@ -515,6 +538,48 @@ button,input,textarea{font-family:inherit;}
   </div>
 </div>
 
+<!-- ───── 插件：AI鼠标直控 ───── -->
+<div class="mask" id="mask-mouse">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>🖱️ AI鼠标 · 直控电脑</h3>
+    <div class="sheet-sub">电脑上的真实光标由工作台直连控制：点地图移动，按钮左键/双击/右键，上下按钮滚动。坐标用截图逻辑坐标（1707×960），引擎自动换算成 2560×1440 物理像素。</div>
+    <div class="tool-status"><span class="dot" id="mouse-dot"></span><span id="mouse-status">正在读取 AI 鼠标状态…</span></div>
+    <div class="mouse-pad" id="mouse-pad">
+      <div class="mouse-pad-label">电脑屏幕 · 1707 × 960 逻辑坐标</div>
+      <div class="mouse-pad-cursor" id="mouse-pad-cursor"></div>
+      <div class="mouse-pad-tip">点一下：光标移到这里　·　双击：移到这里并左键点击</div>
+    </div>
+    <div class="mouse-readout">
+      <span>光标：<b id="mouse-coord">—</b></span>
+      <span>最近动作：<b id="mouse-last">—</b></span>
+    </div>
+    <div class="mouse-controls">
+      <button class="mbtn primary" id="mouse-click" type="button">🖱️ 左键点击</button>
+      <button class="mbtn" id="mouse-dclick" type="button">⚡ 双击</button>
+      <button class="mbtn warn" id="mouse-rclick" type="button">☝️ 右键</button>
+    </div>
+    <div class="mouse-controls two">
+      <button class="mbtn ok" id="mouse-scroll-up" type="button">▲ 向上滚动</button>
+      <button class="mbtn ok" id="mouse-scroll-down" type="button">▼ 向下滚动</button>
+    </div>
+    <div class="mouse-manual">
+      <span style="font-size:12px;color:#64748b;flex:0 0 auto">滚动</span>
+      <input class="small" id="mouse-scroll-amount" type="number" min="1" max="15" value="3" aria-label="滚动格数">
+      <span style="font-size:12px;color:#64748b;flex:0 0 auto">格</span>
+      <span style="font-size:12px;color:#64748b;margin-left:6px;flex:0 0 auto">精确移动 X</span>
+      <input id="mouse-x" type="number" min="0" max="1706" placeholder="X" aria-label="横坐标">
+      <span style="font-size:12px;color:#64748b;flex:0 0 auto">Y</span>
+      <input id="mouse-y" type="number" min="0" max="959" placeholder="Y" aria-label="纵坐标">
+      <button class="mbtn" id="mouse-move-btn" type="button">移过去</button>
+    </div>
+    <div class="mouse-history" id="mouse-history">最近动作会显示在这里</div>
+    <div class="mouse-warn">安全提醒：这是你自己私有工作台里的直控入口；不要用它点登录框、验证码、支付或 UAC 提权窗口，这类窗口请本人操作。</div>
+    <button class="btn ghost" id="mouse-refresh" type="button" style="margin-top:8px">↻ 刷新光标位置</button>
+    <button class="btn ghost" id="mouse-close" type="button" style="margin-top:8px">关闭</button>
+  </div>
+</div>
+
 <!-- ───── 设置 ───── -->
 <div class="mask" id="mask-settings">
   <div class="sheet">
@@ -574,6 +639,7 @@ button,input,textarea{font-family:inherit;}
       <li>桌面会出现「工作台」图标，点开就是全屏桌面，没有浏览器地址栏。</li>
       <li>点任意机器人图标进入聊天；发出去的话会同步到电脑上的 Orca 工作台，电脑上的回复这里也会实时显示。</li>
       <li>桌面第一个<b>「团队群聊」</b>图标：把消息同时发给 20 个 AI，回复按机器人名字汇总在同一个群里；消息里加 <b>@某位名字</b> 可以只叫那位。第二个<b>「专业模型团队」</b>图标：20 席专业模型团队群聊（总控 + 意图/人话/拆解/代码/审核/工作流设计/搭建指挥/AI鼠标/测试/审美/提示词/视频/图片/质检/Bug/记忆/自审迭代/交付/手机版同步），支持 @名字 单叫和右上角「团队」「＋加模型」。第三个<b>「三组接力团」</b>图标：直连电脑 Orca 里真实的 21 个模型 bot（三组七席，听意→智造→自审交付接力），主管单席派单模式（普通消息只唤醒主管，其余20席休息），支持右上角「名单」看 21 个模型和 @岗位名 单叫。</li>
+      <li><b>「AI鼠标」插件：</b>桌面插件区第一个 🖱️ 图标。点开是电脑屏幕地图：点一下把电脑光标移过去，连点两下移过去并左键点击；下面有左键、双击、右键、向上/向下滚动和精确 X/Y 移动。后台走本机 AutoHotkey v2 引擎（直控模式，已用私有令牌鉴权）。</li>
       <li>聊天输入框左边有 <b>🖼️ 图片</b> 和 <b>📎 文件</b> 两个按钮：选了图片或文件后先在上方预览，可删掉重选，点发送后会存到电脑工作台并把路径告诉机器人；大图片会自动压缩再传。</li>
       <li><b>双向传文件：</b>机器人回复里写了电脑上的图片/视频/文档路径，手机聊天里会自动出现缩略图或下载卡片；电脑上的文件也可以复制到电脑文件夹 <b>workbench-phone\sendbox</b>，手机点桌面插件「文件互传」就能一键保存到手机，手机也能从那里上传文件到电脑。</li>
       <li><b>模型中心（桌面插件）：</b>手机点「模型中心」可看 20 个机器人当前用的模型和推理强度、今日用量，直接换模型、调强度；点「💰 剩余额度」能看魔搭还可用多少魔豆（实时）、Cloudflare 剩余神经元（本机未调用时按免费额度推算）和 OpenCode 免费额度；还能从模型目录新增模型，下一轮对话生效。</li>
@@ -1014,6 +1080,7 @@ safe-buffer/index.js:
     {key:'AI鼠标操作手', name:'AI鼠标操作手', desc:'界面真跑', glyph:'🖱️', bg:'linear-gradient(145deg,#a3e635 0%,#4d7c0f 100%)'}
   ];
   var PLUGINS = [
+    {key:'mouse', name:'AI鼠标', desc:'直控 · 点击/滚动', glyph:'🖱️', bg:'linear-gradient(145deg,#a3e635 0%,#0f766e 100%)'},
     {key:'models', name:'模型中心', desc:'换模型 · 调强度 · 额度', glyph:'🤖', bg:'linear-gradient(145deg,#8b7dff 0%,#4f46e5 55%,#7c3aed 100%)'},
     {key:'files', name:'文件互传', desc:'电脑 ↔ 手机', glyph:'📁', bg:'linear-gradient(145deg,#3ee2c4 0%,#2f9df6 100%)'},
     {key:'notes', name:'桌面便签', desc:'随手记 · 本地保存', glyph:'📝', bg:'linear-gradient(145deg,#ffd36b 0%,#ff8a5b 100%)'},
@@ -1247,6 +1314,7 @@ safe-buffer/index.js:
       '</button>';
   }
   function openPlugin(key){
+    if(key === 'mouse') return openMouse();
     if(key === 'models') return openModels();
     if(key === 'files') return openFiles();
     if(key === 'notes') return openNotes();
@@ -1992,6 +2060,108 @@ safe-buffer/index.js:
       });
     }
     openMask('mask-tools');
+  }
+
+  // ── 插件：AI鼠标直控 ──
+  function mouseActionLabel(s){
+    s = String(s || '').trim();
+    if(!s) return '—';
+    if(/^moved /.test(s)) return '移动到 ' + s.replace(/^moved /,'');
+    if(/^click /.test(s)) return '点击 ' + s.replace(/^click /,'');
+    if(/^clickhere /.test(s)) return '点击当前光标 ' + s.replace(/^clickhere /,'');
+    if(/^dclick /.test(s)) return '双击 ' + s.replace(/^dclick /,'');
+    if(/^rclick /.test(s)) return '右键 ' + s.replace(/^rclick /,'');
+    if(/^scroll /.test(s)) return '滚动 ' + s.replace(/^scroll /,'');
+    if(/^wheel /.test(s)) return '滚轮 ' + s.replace(/^wheel /,'');
+    if(/^drag /.test(s)) return '拖拽 ' + s.replace(/^drag /,'');
+    return s;
+  }
+  function renderMouseStatus(st, actionText){
+    if(st) S.mouse = st;
+    var m = S.mouse || {};
+    var dot = $('mouse-dot'), txt = $('mouse-status');
+    if(m.ok){
+      dot.style.background = '#34d399';
+      txt.textContent = '在线 · 逻辑屏 ' + (m.logicalW || 1707) + '×' + (m.logicalH || 960) + ' · 物理 ' + (m.screenW || 2560) + '×' + (m.screenH || 1440) + ' / ' + (m.scale || 1.5) + 'x';
+    } else {
+      dot.style.background = '#f59e0b';
+      txt.textContent = 'AI 鼠标离线：' + (m.error || '电脑端引擎未响应');
+    }
+    $('mouse-coord').textContent = m.ok ? ('(' + m.cursorX + ', ' + m.cursorY + ')') : '—';
+    var lw = m.logicalW || 1707, lh = m.logicalH || 960;
+    var cur = $('mouse-pad-cursor');
+    if(m.ok){
+      cur.style.left = ((m.cursorX / Math.max(1, lw - 1)) * 100) + '%';
+      cur.style.top = ((m.cursorY / Math.max(1, lh - 1)) * 100) + '%';
+    }
+    if(actionText) $('mouse-last').textContent = actionText;
+    else if(m.lastAction && m.lastAction.out) $('mouse-last').textContent = mouseActionLabel(m.lastAction.out);
+    else $('mouse-last').textContent = '—';
+    var hist = $('mouse-history');
+    var recent = m.recentActions || [];
+    if(recent.length){
+      hist.innerHTML = recent.slice(-4).reverse().map(function(a){
+        return '<div>' + escapeHtml(fmtTime(a.at) + ' · ' + mouseActionLabel(a.out || ((a.action || '') + ' ' + (a.argv || []).join(' ')))) + '</div>';
+      }).join('');
+    } else {
+      hist.textContent = '最近动作会显示在这里';
+    }
+  }
+  function refreshMouseStatus(silent){
+    if(!silent) $('mouse-status').textContent = '正在读取 AI 鼠标状态…';
+    return api('/api/mouse/status').then(function(d){
+      renderMouseStatus(d);
+      return d;
+    }).catch(function(e){
+      if(e.message !== 'unauthorized') renderMouseStatus({ok:false, error:e.message});
+    });
+  }
+  function mousePost(action, payload){
+    S.mouseReq = (S.mouseReq || 0) + 1;
+    var body = Object.assign({action:action}, payload || {});
+    return api('/api/mouse/action', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+    }).then(function(d){
+      S.mouseReq = Math.max(0, (S.mouseReq || 1) - 1);
+      renderMouseStatus(d.status || S.mouse, mouseActionLabel(d.result));
+      return d;
+    }).catch(function(e){
+      S.mouseReq = Math.max(0, (S.mouseReq || 1) - 1);
+      if(e.message !== 'unauthorized'){
+        toast('AI 鼠标执行失败：' + e.message);
+        refreshMouseStatus(true);
+      }
+    });
+  }
+  function mousePadPoint(ev){
+    var pad = $('mouse-pad'), r = pad.getBoundingClientRect();
+    var m = S.mouse || {};
+    var lw = m.logicalW || 1707, lh = m.logicalH || 960;
+    var fx = Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width)));
+    var fy = Math.max(0, Math.min(1, (ev.clientY - r.top) / Math.max(1, r.height)));
+    return {x: Math.round(fx * (lw - 1)), y: Math.round(fy * (lh - 1))};
+  }
+  function openMouse(){
+    $('mouse-x').value = '';
+    $('mouse-y').value = '';
+    openMask('mask-mouse');
+    refreshMouseStatus(false);
+    if(S.mouseTimer) clearInterval(S.mouseTimer);
+    S.mouseTimer = setInterval(function(){
+      if($('mask-mouse').classList.contains('open') && !S.mouseReq) refreshMouseStatus(true);
+    }, 2600);
+  }
+  function closeMouse(){
+    closeMask('mask-mouse');
+    if(S.mouseTimer){ clearInterval(S.mouseTimer); S.mouseTimer = null; }
+    if(S.mouseTapTimer){ clearTimeout(S.mouseTapTimer); S.mouseTapTimer = null; }
+  }
+  function mouseScroll(dir){
+    var amt = parseInt(($('mouse-scroll-amount') || {}).value, 10);
+    if(!isFinite(amt) || amt < 1) amt = 3;
+    if(amt > 15) amt = 15;
+    $('mouse-scroll-amount').value = amt;
+    mousePost('scroll', {direction:dir, amount:amt, stepDelayMs:45});
   }
 
   // ── 打开 App / 聊天 ──
@@ -2984,6 +3154,34 @@ safe-buffer/index.js:
     $('hub-image').addEventListener('change', function(ev){ hubPickFiles(ev.target.files); ev.target.value = ''; });
     $('hub-camera').addEventListener('change', function(ev){ hubPickFiles(ev.target.files); ev.target.value = ''; });
     $('hub-file').addEventListener('change', function(ev){ hubPickFiles(ev.target.files); ev.target.value = ''; });
+
+    // AI鼠标直控
+    $('mouse-close').addEventListener('click', closeMouse);
+    $('mask-mouse').addEventListener('click', function(ev){ if(ev.target === $('mask-mouse')) closeMouse(); });
+    $('mouse-refresh').addEventListener('click', function(){ refreshMouseStatus(false); });
+    $('mouse-pad').addEventListener('click', function(ev){
+      var pt = mousePadPoint(ev);
+      $('mouse-x').value = pt.x; $('mouse-y').value = pt.y;
+      if(S.mouseTapTimer){
+        clearTimeout(S.mouseTapTimer); S.mouseTapTimer = null;
+        mousePost('click', {x:pt.x, y:pt.y, button:'left', count:1});
+      } else {
+        S.mouseTapTimer = setTimeout(function(){
+          S.mouseTapTimer = null;
+          mousePost('move', {x:pt.x, y:pt.y, durationMs:220});
+        }, 270);
+      }
+    });
+    $('mouse-click').addEventListener('click', function(){ mousePost('click', {button:'left', count:1}); });
+    $('mouse-dclick').addEventListener('click', function(){ mousePost('dclick', {}); });
+    $('mouse-rclick').addEventListener('click', function(){ mousePost('rclick', {}); });
+    $('mouse-scroll-up').addEventListener('click', function(){ mouseScroll('up'); });
+    $('mouse-scroll-down').addEventListener('click', function(){ mouseScroll('down'); });
+    $('mouse-move-btn').addEventListener('click', function(){
+      var x = parseFloat($('mouse-x').value), y = parseFloat($('mouse-y').value);
+      if(!isFinite(x) || !isFinite(y)){ toast('请先填 X 和 Y 坐标，或直接点上面的屏幕地图'); return; }
+      mousePost('move', {x:x, y:y, durationMs:260});
+    });
 
     // 便签与快捷工具
     $('notes-input').addEventListener('input', function(){ setNote(this.value); renderWidgets(); });
