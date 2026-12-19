@@ -1,17 +1,37 @@
-name: verify-cloud-workbench
+name: publish-cloud-workbench
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/publish.yml
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  verify:
+  publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify committed cloud workbench page
+      - name: Fetch updated phone workbench snapshot
+        run: |
+          curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/C6rdDrsAWA" -o /tmp/index.html
+          test -s /tmp/index.html
+          test "$(stat -c%s /tmp/index.html)" -eq 723515
+          cp /tmp/index.html df-9k4m2x7q/index.html
+      - name: Commit updated page if changed
+        run: |
+          if git diff --quiet -- df-9k4m2x7q/index.html; then
+            echo "No page change"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add df-9k4m2x7q/index.html
+          git commit -m "Publish updated phone workbench snapshot"
+          git push
+      - name: Verify page
         run: |
           test -s df-9k4m2x7q/index.html
           grep -c "三组接力团" df-9k4m2x7q/index.html
