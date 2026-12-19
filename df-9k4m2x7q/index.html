@@ -504,12 +504,13 @@ button,input,textarea{font-family:inherit;}
 <div class="mask" id="mask-relay-team">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <h3>三组接力团 · 21 位真实模型</h3>
-    <div class="sheet-sub">不是模拟角色：这 21 位就是电脑 Orca 工作台里真实接力的 21 个模型 bot，三组七席，群聊全员模式；手机发消息直接进同一个真实群聊。</div>
+    <h3>三组接力团 · 21 席 + 群外候补</h3>
+    <div class="sheet-sub">不是模拟角色：这 21 位就是电脑 Orca 工作台里真实接力的 21 个模型 bot，三组七席，群聊全员模式；手机发消息直接进同一个真实群聊。现已启用「无限接力·额度换防」：谁额度不够，总管立刻从群外候补池拉新成员改名顶替，原成员换可用免费模型回收候补。</div>
     <div class="df-model-info" id="relay-team-info">正在读取…</div>
+    <div id="relay-team-policy"></div>
     <div id="relay-team-body"></div>
     <div class="sheet-sub" style="margin-top:10px;margin-bottom:0">统一装备</div>
-    <div class="df-model-info">140 个技能包（含豆包常用技能）· 深度思考 · 联网搜索 · 推理 · 记忆 · 自审迭代 · 自主择优授权（无需反复授权，失败换免费备份模型重做）</div>
+    <div class="df-model-info">140 个技能包（含豆包常用技能）· 深度思考 · 联网搜索 · 推理 · 记忆 · 自审迭代 · 无限接力额度换防（群外候补池常备 21 名）· v3《李白VS大圣》记忆已注入</div>
     <button class="btn ghost" id="relay-team-close" type="button" style="margin-top:10px">关闭</button>
   </div>
 </div>
@@ -990,7 +991,7 @@ safe-buffer/index.js:
   var APPS = [
     {key:'team', name:'团队群聊', desc:'20 个 AI 一起工作', glyph:'👥', bg:'linear-gradient(145deg,#ffb347 0%,#ff5e8a 100%)', isGroup:true},
     {key:'dreamforge', name:'专业模型团队', desc:'20席专业 · 群聊', glyph:'🌌', bg:'linear-gradient(145deg,#7c3aed 0%,#ec4899 55%,#22d3ee 100%)', isGroup:true, groupKind:'dreamforge', isDreamforge:true},
-    {key:'relay', name:'三组接力团', desc:'21 个真实模型 · 群聊', glyph:'⚡', bg:'linear-gradient(145deg,#0ea5e9 0%,#6366f1 55%,#ec4899 100%)', isGroup:true, groupKind:'relay', isRelay:true},
+    {key:'relay', name:'三组接力团', desc:'21席+候补 · 自动换防', glyph:'⚡', bg:'linear-gradient(145deg,#0ea5e9 0%,#6366f1 55%,#ec4899 100%)', isGroup:true, groupKind:'relay', isRelay:true},
     {key:'总管', name:'总管', desc:'团队主管', glyph:'🧭', bg:'linear-gradient(145deg,#8b7dff 0%,#5b4bdb 100%)'},
     {key:'通义快笔', name:'通义快笔', desc:'中文写手', glyph:'✍️', bg:'linear-gradient(145deg,#ffa08f 0%,#ff6a88 100%)'},
     {key:'代码工程师', name:'代码工程师', desc:'代码工作流', glyph:'💻', bg:'linear-gradient(145deg,#4facfe 0%,#3b6ef5 100%)'},
@@ -1178,7 +1179,7 @@ safe-buffer/index.js:
         sub = '20席专业 · 群聊';
       } else if(app.isRelay){
         st = (S.isGroupChat && S.currentKey === 'relay' && S.pending && S.pending.length) ? 'working' : 'done';
-        sub = st === 'working' ? '正在接力回复…' : '21 个真实模型';
+        sub = st === 'working' ? '正在接力回复…' : '21席+候补 · 自动换防';
       } else if(app.isGroup){
         st = (S.pending && S.pending.length) ? 'working' : 'done';
         sub = st === 'working' ? '正在回复…' : '20 个 AI';
@@ -2095,10 +2096,12 @@ safe-buffer/index.js:
         if(deliverBtn) deliverBtn.style.display = '';
       } else if(S.groupKind === 'relay'){
         var rcnt = S.groupCount || 21;
+        var rs = S.relayStatus || {};
+        var standbyN = (rs.standbyBots == null ? '…' : rs.standbyBots);
         if(busy){
-          $('chat-state-text').textContent = rcnt + ' 位真实模型接力中 · ' + S.pending.length + ' 位回复中…';
+          $('chat-state-text').textContent = rcnt + ' 席接力中 · ' + S.pending.length + ' 位回复中…';
         } else {
-          $('chat-state-text').textContent = rcnt + ' 个真实模型 · 三组七席接力';
+          $('chat-state-text').textContent = rcnt + ' 席 · 候补 ' + standbyN + ' · 自动换防已开';
         }
         if(addBtn) addBtn.style.display = 'none';
         if(teamBtn){ teamBtn.style.display = ''; teamBtn.textContent = '名单'; }
@@ -2137,6 +2140,8 @@ safe-buffer/index.js:
         if(S.groupKind === 'relay'){
           S.relayMembers = d.members || [];
           S.relayGroup = d.group || null;
+          S.relayStatus = d.relayStatus || null;
+          S.relayPolicy = d.relayPolicy || null;
           S.groupBaseCount = d.baseCount || 21;
           S.groupCount = d.count || S.relayMembers.length || 21;
           S.groupExtraCount = 0;
@@ -2252,16 +2257,53 @@ safe-buffer/index.js:
     openMask('mask-relay-team');
     renderRelayTeam();
   }
+  function relayShortModel(id){
+    var s = String(id || '');
+    return s.indexOf('/') >= 0 ? s.split('/').pop() : s;
+  }
+  function renderRelayPolicyBox(rs){
+    var box = $('relay-team-policy');
+    if(!box) return;
+    box.innerHTML = '';
+    if(!rs) return;
+    var card = document.createElement('div');
+    card.style.cssText = 'margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#eef2ff,#fdf2f8);border:1px solid #dcd6ff;font-size:12px;line-height:1.65;color:#3d3660';
+    function addLine(txt, weight){
+      var d = document.createElement('div');
+      if(weight) d.style.cssText = 'font-weight:700;color:#4b3fa8;margin-bottom:3px';
+      d.textContent = txt;
+      card.appendChild(d);
+    }
+    var enabled = rs.policyEnabled !== false;
+    addLine('⚡ ' + (rs.policyName || '无限接力·额度换防') + (enabled ? '（已启用）' : '（未启用）'), true);
+    var counts = (rs.groupCounts || []).map(function(x){ return (x.name || '').split('·').pop() + ' ' + x.count; }).join(' · ');
+    var standby = (rs.standbyBots == null ? '—' : rs.standbyBots);
+    addLine('在群 ' + (rs.memberCount || 21) + ' 席' + (counts ? '（' + counts + '）' : '') + ' · 群外候补 ' + standby + ' 名（目标 ' + (rs.standbyTarget || 21) + '）');
+    var sw = '已换防 ' + (rs.swaps || 0) + ' 次';
+    if(rs.lastSwap && rs.lastSwap.seat){
+      sw += '｜最近：' + rs.lastSwap.seat + ' 额度耗尽 → ' + (rs.lastSwap.standbyIn || '候补') + ' 顶替（' + relayShortModel(rs.lastSwap.toModel) + '）；原成员回收为 ' + (rs.lastSwap.recycledStandby || '候补');
+    }
+    addLine(sw);
+    var pat = '巡检：' + (rs.patrolRule || '每10秒查群失败 + 每2分钟额度巡检');
+    if(rs.quotaPatrol && rs.quotaPatrol.model) pat += '｜最近探测 ' + relayShortModel(rs.quotaPatrol.model) + (rs.quotaPatrol.ok === false ? ' 失败' : ' 正常');
+    if(rs.ageSec != null) pat += '｜守护心跳 ' + rs.ageSec + ' 秒前';
+    addLine(pat);
+    if(rs.v3Memory && rs.v3Memory.text) addLine('📌 v3 记忆已交付：' + rs.v3Memory.text);
+    box.appendChild(card);
+  }
   function renderRelayTeam(){
     var info = $('relay-team-info'), body = $('relay-team-body');
     if(!info || !body) return;
     var ms = S.relayMembers || [];
+    var rs = S.relayStatus || {};
+    renderRelayPolicyBox(rs);
     if(!ms.length){
-      info.textContent = '正在读取 21 位真实模型名单…';
+      info.textContent = '正在读取 21 席真实模型名单…';
       body.innerHTML = '';
       return;
     }
-    info.textContent = ms.length + ' 位真实模型 · ' + (S.groupModelCount || ms.length) + ' 个主模型 · 三组七席接力（失败自动换免费备份）';
+    var gsum = (rs.groupCounts || []).map(function(x){ return x.count; }).join('/') || '7/7/7';
+    info.textContent = ms.length + ' 席真实模型（' + gsum + '）· 群外候补 ' + (rs.standbyBots == null ? '…' : rs.standbyBots) + ' 名 · 已换防 ' + (rs.swaps || 0) + ' 次 · 自动换防守护' + (rs.online ? '在线' : '待刷新');
     body.innerHTML = '';
     var order = [], groups = {};
     ms.forEach(function(m){
@@ -2485,7 +2527,7 @@ safe-buffer/index.js:
         if(S.groupKind === 'dreamforge'){
           tip.textContent = '这是 20 席专业模型团队群聊：直接说任务，总控+各专业席都会回；加 @意图推理官 / @人话翻译官 / @代码工程师 / @代码审核官 / @工作流总设计师 / @AI鼠标操盘手 / @工作流测试员 / @审美总监 / @视频成片师 / @自审迭代官 / @交付打包官 等名字，可以只叫某一位。';
         } else if(S.groupKind === 'relay'){
-          tip.textContent = '这是「梦境铸造局·三组接力团」真实群聊：21 个模型分三组七席接力。直接说任务让全员接力，或加 @岗位名 只叫某一位（例如 @听意组长 / @智造组长 / @全盘总控官 / @工作流总指挥 / @AI鼠标搭建手）。';
+          tip.textContent = '这是「梦境铸造局·三组接力团」真实群聊：21 个模型分三组七席接力（已启用无限接力·额度换防：谁额度不够，总管自动从群外候补池拉新成员改名顶替，旧成员换可用免费模型回收候补）。直接说任务让全员接力，或加 @岗位名 只叫某一位（例如 @听意组长 / @智造组长 / @全盘总控官 / @工作流总指挥 / @AI鼠标搭建手）。';
         } else {
           tip.textContent = '这是 20 个 AI 的团队群聊：直接说任务，大家都会收到；加 @名字 可以只叫某一位。';
         }
