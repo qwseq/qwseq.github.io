@@ -1,0 +1,32 @@
+name: sync-cloud-workbench-page
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-page.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PAGE_URL: https://aka.doubaocdn.com/s/o9RT8l8uvi
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download updated workbench page
+        run: |
+          curl -fL --retry 3 --retry-delay 2 -o /tmp/workbench.html "$PAGE_URL"
+          test -s /tmp/workbench.html
+          grep -q "relayStatus" /tmp/workbench.html
+          cp /tmp/workbench.html df-9k4m2x7q/index.html
+          ls -l df-9k4m2x7q/index.html
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add df-9k4m2x7q/index.html
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "Update cloud workbench with relay swap panel"; git push; fi
