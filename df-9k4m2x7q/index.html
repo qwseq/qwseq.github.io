@@ -505,12 +505,12 @@ button,input,textarea{font-family:inherit;}
   <div class="sheet">
     <div class="sheet-handle"></div>
     <h3>三组接力团 · 21 席 + 群外候补</h3>
-    <div class="sheet-sub">不是模拟角色：这 21 位就是电脑 Orca 工作台里真实接力的 21 个模型 bot，三组七席，群聊全员模式；手机发消息直接进同一个真实群聊。现已启用「无限接力·额度换防」：谁额度不够，总管立刻从群外候补池拉新成员改名顶替，原成员换可用免费模型回收候补。</div>
+    <div class="sheet-sub">不是模拟角色：这 21 位就是电脑 Orca 工作台里真实接力的 21 个模型 bot，三组七席，主管单席派单模式（普通消息只唤醒主管，其余20席休息）；手机发消息直接进同一个真实群聊。现已启用「无限接力·额度换防」：谁额度不够，总管立刻从群外候补池拉新成员改名顶替，原成员换可用免费模型回收候补。</div>
     <div class="df-model-info" id="relay-team-info">正在读取…</div>
     <div id="relay-team-policy"></div>
     <div id="relay-team-body"></div>
     <div class="sheet-sub" style="margin-top:10px;margin-bottom:0">统一装备</div>
-    <div class="df-model-info">140 个技能包（含豆包常用技能）· 深度思考 · 联网搜索 · 推理 · 记忆 · 自审迭代 · 无限接力额度换防（群外候补池常备 21 名）· v3《李白VS大圣》记忆已注入</div>
+    <div class="df-model-info">140 个技能包（含豆包常用技能）· 深度思考 · 联网搜索 · 推理 · 记忆 · 自审迭代 · 主管单席派单（每次只叫1名对口专员）· 额度预警提前换防（群外候补池常备 21 名）· v3《李白VS大圣》记忆已注入</div>
     <button class="btn ghost" id="relay-team-close" type="button" style="margin-top:10px">关闭</button>
   </div>
 </div>
@@ -573,7 +573,7 @@ button,input,textarea{font-family:inherit;}
       <li><b>苹果 iPhone：</b>用 Safari 打开链接 → 底部「分享」按钮 →「添加到主屏幕」→ 右上角「添加」。</li>
       <li>桌面会出现「工作台」图标，点开就是全屏桌面，没有浏览器地址栏。</li>
       <li>点任意机器人图标进入聊天；发出去的话会同步到电脑上的 Orca 工作台，电脑上的回复这里也会实时显示。</li>
-      <li>桌面第一个<b>「团队群聊」</b>图标：把消息同时发给 20 个 AI，回复按机器人名字汇总在同一个群里；消息里加 <b>@某位名字</b> 可以只叫那位。第二个<b>「专业模型团队」</b>图标：20 席专业模型团队群聊（总控 + 意图/人话/拆解/代码/审核/工作流设计/搭建指挥/AI鼠标/测试/审美/提示词/视频/图片/质检/Bug/记忆/自审迭代/交付/手机版同步），支持 @名字 单叫和右上角「团队」「＋加模型」。第三个<b>「三组接力团」</b>图标：直连电脑 Orca 里真实的 21 个模型 bot（三组七席，听意→智造→自审交付接力），群聊全员模式，支持右上角「名单」看 21 个模型和 @岗位名 单叫。</li>
+      <li>桌面第一个<b>「团队群聊」</b>图标：把消息同时发给 20 个 AI，回复按机器人名字汇总在同一个群里；消息里加 <b>@某位名字</b> 可以只叫那位。第二个<b>「专业模型团队」</b>图标：20 席专业模型团队群聊（总控 + 意图/人话/拆解/代码/审核/工作流设计/搭建指挥/AI鼠标/测试/审美/提示词/视频/图片/质检/Bug/记忆/自审迭代/交付/手机版同步），支持 @名字 单叫和右上角「团队」「＋加模型」。第三个<b>「三组接力团」</b>图标：直连电脑 Orca 里真实的 21 个模型 bot（三组七席，听意→智造→自审交付接力），主管单席派单模式（普通消息只唤醒主管，其余20席休息），支持右上角「名单」看 21 个模型和 @岗位名 单叫。</li>
       <li>聊天输入框左边有 <b>🖼️ 图片</b> 和 <b>📎 文件</b> 两个按钮：选了图片或文件后先在上方预览，可删掉重选，点发送后会存到电脑工作台并把路径告诉机器人；大图片会自动压缩再传。</li>
       <li><b>双向传文件：</b>机器人回复里写了电脑上的图片/视频/文档路径，手机聊天里会自动出现缩略图或下载卡片；电脑上的文件也可以复制到电脑文件夹 <b>workbench-phone\sendbox</b>，手机点桌面插件「文件互传」就能一键保存到手机，手机也能从那里上传文件到电脑。</li>
       <li><b>模型中心（桌面插件）：</b>手机点「模型中心」可看 20 个机器人当前用的模型和推理强度、今日用量，直接换模型、调强度；点「💰 剩余额度」能看魔搭还可用多少魔豆（实时）、Cloudflare 剩余神经元（本机未调用时按免费额度推算）和 OpenCode 免费额度；还能从模型目录新增模型，下一轮对话生效。</li>
@@ -991,7 +991,7 @@ safe-buffer/index.js:
   var APPS = [
     {key:'team', name:'团队群聊', desc:'20 个 AI 一起工作', glyph:'👥', bg:'linear-gradient(145deg,#ffb347 0%,#ff5e8a 100%)', isGroup:true},
     {key:'dreamforge', name:'专业模型团队', desc:'20席专业 · 群聊', glyph:'🌌', bg:'linear-gradient(145deg,#7c3aed 0%,#ec4899 55%,#22d3ee 100%)', isGroup:true, groupKind:'dreamforge', isDreamforge:true},
-    {key:'relay', name:'三组接力团', desc:'21席+候补 · 自动换防', glyph:'⚡', bg:'linear-gradient(145deg,#0ea5e9 0%,#6366f1 55%,#ec4899 100%)', isGroup:true, groupKind:'relay', isRelay:true},
+    {key:'relay', name:'三组接力团', desc:'21席 · 主管单席派单', glyph:'⚡', bg:'linear-gradient(145deg,#0ea5e9 0%,#6366f1 55%,#ec4899 100%)', isGroup:true, groupKind:'relay', isRelay:true},
     {key:'总管', name:'总管', desc:'团队主管', glyph:'🧭', bg:'linear-gradient(145deg,#8b7dff 0%,#5b4bdb 100%)'},
     {key:'通义快笔', name:'通义快笔', desc:'中文写手', glyph:'✍️', bg:'linear-gradient(145deg,#ffa08f 0%,#ff6a88 100%)'},
     {key:'代码工程师', name:'代码工程师', desc:'代码工作流', glyph:'💻', bg:'linear-gradient(145deg,#4facfe 0%,#3b6ef5 100%)'},
@@ -1179,7 +1179,7 @@ safe-buffer/index.js:
         sub = '20席专业 · 群聊';
       } else if(app.isRelay){
         st = (S.isGroupChat && S.currentKey === 'relay' && S.pending && S.pending.length) ? 'working' : 'done';
-        sub = st === 'working' ? '正在接力回复…' : '21席+候补 · 自动换防';
+        sub = st === 'working' ? '正在接力回复…' : '21席 · 主管单席派单';
       } else if(app.isGroup){
         st = (S.pending && S.pending.length) ? 'working' : 'done';
         sub = st === 'working' ? '正在回复…' : '20 个 AI';
@@ -2101,7 +2101,7 @@ safe-buffer/index.js:
         if(busy){
           $('chat-state-text').textContent = rcnt + ' 席接力中 · ' + S.pending.length + ' 位回复中…';
         } else {
-          $('chat-state-text').textContent = rcnt + ' 席 · 候补 ' + standbyN + ' · 自动换防已开';
+          $('chat-state-text').textContent = rcnt + ' 席 · 候补 ' + standbyN + ' · 主管单席派单';
         }
         if(addBtn) addBtn.style.display = 'none';
         if(teamBtn){ teamBtn.style.display = ''; teamBtn.textContent = '名单'; }
@@ -2276,15 +2276,20 @@ safe-buffer/index.js:
     }
     var enabled = rs.policyEnabled !== false;
     addLine('⚡ ' + (rs.policyName || '无限接力·额度换防') + (enabled ? '（已启用）' : '（未启用）'), true);
+    if(rs.dispatchLabel) addLine('🎯 ' + rs.dispatchLabel + (rs.replyModeLocked ? '（replyMode已锁定）' : '') + (rs.supervisor && rs.supervisor.name ? '｜主管：' + rs.supervisor.name + (rs.supervisor.model ? '（' + relayShortModel(rs.supervisor.model) + '）' : '') : ''), true);
     var counts = (rs.groupCounts || []).map(function(x){ return (x.name || '').split('·').pop() + ' ' + x.count; }).join(' · ');
     var standby = (rs.standbyBots == null ? '—' : rs.standbyBots);
     addLine('在群 ' + (rs.memberCount || 21) + ' 席' + (counts ? '（' + counts + '）' : '') + ' · 群外候补 ' + standby + ' 名（目标 ' + (rs.standbyTarget || 21) + '）');
     var sw = '已换防 ' + (rs.swaps || 0) + ' 次';
-    if(rs.lastSwap && rs.lastSwap.seat){
-      sw += '｜最近：' + rs.lastSwap.seat + ' 额度耗尽 → ' + (rs.lastSwap.standbyIn || '候补') + ' 顶替（' + relayShortModel(rs.lastSwap.toModel) + '）；原成员回收为 ' + (rs.lastSwap.recycledStandby || '候补');
+    if(rs.preemptSwaps) sw += '｜提前预警换防 ' + rs.preemptSwaps + ' 次';
+    var lastEvt = rs.lastPreemptSwap || rs.lastSwap;
+    if(lastEvt && lastEvt.seat){
+      var early = rs.lastPreemptSwap ? '预警提前换防' : '额度耗尽';
+      sw += '｜最近：' + lastEvt.seat + ' ' + early + ' → ' + (lastEvt.standbyIn || '候补新成员') + ' 顶替（' + relayShortModel(lastEvt.toModel) + '）；原成员回收为 ' + (lastEvt.recycledStandby || '候补');
     }
     addLine(sw);
-    var pat = '巡检：' + (rs.patrolRule || '每10秒查群失败 + 每2分钟额度巡检');
+    if(rs.pressurePolicy && rs.pressurePolicy.mode) addLine('额度预警线：主管轮次≥' + (rs.pressurePolicy.supervisorPreemptTurns || 12) + ' 或压力分≥' + (rs.pressurePolicy.supervisorScoreThreshold || 40) + '；专员压力分≥' + (rs.pressurePolicy.seatScoreThreshold || 75) + '；看10分钟窗口（硬报错/软限流/变慢/高频），不等429就提前换防');
+    var pat = '巡检：' + (rs.patrolRule || '每10秒查群失败 + 每30秒压力预警 + 每2分钟额度巡检');
     if(rs.quotaPatrol && rs.quotaPatrol.model) pat += '｜最近探测 ' + relayShortModel(rs.quotaPatrol.model) + (rs.quotaPatrol.ok === false ? ' 失败' : ' 正常');
     if(rs.ageSec != null) pat += '｜守护心跳 ' + rs.ageSec + ' 秒前';
     addLine(pat);
@@ -2303,7 +2308,7 @@ safe-buffer/index.js:
       return;
     }
     var gsum = (rs.groupCounts || []).map(function(x){ return x.count; }).join('/') || '7/7/7';
-    info.textContent = ms.length + ' 席真实模型（' + gsum + '）· 群外候补 ' + (rs.standbyBots == null ? '…' : rs.standbyBots) + ' 名 · 已换防 ' + (rs.swaps || 0) + ' 次 · 自动换防守护' + (rs.online ? '在线' : '待刷新');
+    info.textContent = ms.length + ' 席真实模型（' + gsum + '）· 群外候补 ' + (rs.standbyBots == null ? '…' : rs.standbyBots) + ' 名 · 主管' + (rs.supervisor && rs.supervisor.name ? rs.supervisor.name : '全盘总控官') + '单席派单 · 已换防 ' + (rs.swaps || 0) + ' 次（提前 ' + (rs.preemptSwaps || 0) + ' 次）· 守护' + (rs.online ? '在线' : '待刷新');
     body.innerHTML = '';
     var order = [], groups = {};
     ms.forEach(function(m){
@@ -2527,7 +2532,7 @@ safe-buffer/index.js:
         if(S.groupKind === 'dreamforge'){
           tip.textContent = '这是 20 席专业模型团队群聊：直接说任务，总控+各专业席都会回；加 @意图推理官 / @人话翻译官 / @代码工程师 / @代码审核官 / @工作流总设计师 / @AI鼠标操盘手 / @工作流测试员 / @审美总监 / @视频成片师 / @自审迭代官 / @交付打包官 等名字，可以只叫某一位。';
         } else if(S.groupKind === 'relay'){
-          tip.textContent = '这是「梦境铸造局·三组接力团」真实群聊：21 个模型分三组七席接力（已启用无限接力·额度换防：谁额度不够，总管自动从群外候补池拉新成员改名顶替，旧成员换可用免费模型回收候补）。直接说任务让全员接力，或加 @岗位名 只叫某一位（例如 @听意组长 / @智造组长 / @全盘总控官 / @工作流总指挥 / @AI鼠标搭建手）。';
+          tip.textContent = '这是「梦境铸造局·三组接力团」真实群聊：21 个模型分三组七席。普通消息只由主管「全盘总控官」接单，主管会按问题只点名 1 名最对口专员，其余 20 席休息；专员办完只 @全盘总控官 交回。你直接说任务即可，不用 @ 专员。谁额度快不够，总管不等 429 就提前从群外候补池拉新成员顶替（包含主管位原子切换），旧成员换可用免费模型回收候补。';
         } else {
           tip.textContent = '这是 20 个 AI 的团队群聊：直接说任务，大家都会收到；加 @名字 可以只叫某一位。';
         }
