@@ -2441,6 +2441,10 @@ safe-buffer/index.js:
     var img = $('live-img');
     if(img){ img.removeAttribute('src'); img.style.display = 'none'; }
     closeMask('mask-live');
+    if(S.live){ S.live.active = false; S.live.state = 'idle'; }
+    S.liveActive = false;
+    renderRelayLiveBar(S.live);
+    if(S.isGroupChat && S.groupKind === 'relay') updateChatHeader();
     api('/api/live/stop?viewer=panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({viewer:'panel'})}).then(function(st){
       if(st && st.ok){ st.active = false; S.live = st; S.liveActive = false; renderRelayLiveBar(st); if(S.isGroupChat && S.groupKind === 'relay') updateChatHeader(); }
     }).catch(function(){ S.liveActive = false; });
