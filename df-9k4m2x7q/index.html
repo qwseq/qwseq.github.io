@@ -370,6 +370,16 @@ button,input,textarea{font-family:inherit;}
   .mouse-manual .mbtn{min-height:38px;padding:8px 12px;flex:0 0 auto;}
   .mouse-history{margin-top:8px;font-size:11.5px;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 9px;min-height:34px;line-height:1.65;word-break:break-all;}
   .mouse-warn{font-size:11px;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:7px 9px;margin-top:8px;line-height:1.5;}
+  .traj-box{margin-top:8px;padding:8px 10px;border-radius:11px;background:#ecfeff;border:1px solid #bae6fd;font-size:12px;color:#0e7490;line-height:1.55;}
+  .traj-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .traj-row label{display:flex;align-items:center;gap:6px;font-weight:700;color:#155e75;}
+  .traj-row input[type=checkbox]{width:17px;height:17px;accent-color:#0891b2;}
+  .traj-row select{border:1px solid #bae6fd;border-radius:8px;padding:4px 6px;font-size:12px;background:#fff;color:#155e75;}
+  .traj-desc{font-size:11px;color:#0f766e;opacity:.85;margin-top:3px;}
+  .kbd-text{width:100%;box-sizing:border-box;height:82px;border:1px solid #e2def3;border-radius:12px;padding:10px;font-size:14px;line-height:1.5;resize:vertical;background:#fff;color:var(--ink);font-family:inherit;}
+  .kbd-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
+  .kbd-keys .mbtn{font-size:12px;padding:10px 4px;min-height:40px;}
+  #mask-keyboard .sheet{max-height:92vh;overflow-y:auto;}
 /* ── AI实时监控（Live 直播看屏）── */
   #mask-live .sheet{max-height:94vh;overflow-y:auto;}
   .live-view{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0b1020;border:1px solid rgba(148,163,184,.45);box-shadow:0 10px 30px rgba(15,23,42,.28);touch-action:manipulation;cursor:crosshair;user-select:none;}
@@ -572,7 +582,7 @@ button,input,textarea{font-family:inherit;}
   <div class="sheet">
     <div class="sheet-handle"></div>
     <h3>🖱️ AI鼠标 · 直控电脑</h3>
-    <div class="sheet-sub">电脑上的真实光标由工作台直连控制：点地图移动，按钮左键/双击/右键，上下按钮滚动。坐标用截图逻辑坐标（1707×960），引擎自动换算成 2560×1440 物理像素。</div>
+    <div class="sheet-sub">电脑上的真实光标由工作台直连控制：点地图移动，按钮左键/双击/右键，上下按钮滚动。坐标用截图逻辑坐标（1707×960），引擎自动换算成 2560×1440 物理像素。v3 新增拟人轨迹：弧线靠近 + 微抖动 + 轻微过冲回正。</div>
     <div class="tool-status"><span class="dot" id="mouse-dot"></span><span id="mouse-status">正在读取 AI 鼠标状态…</span></div>
     <div class="mouse-pad" id="mouse-pad">
       <div class="mouse-pad-label">电脑屏幕 · 1707 × 960 逻辑坐标</div>
@@ -582,6 +592,18 @@ button,input,textarea{font-family:inherit;}
     <div class="mouse-readout">
       <span>光标：<b id="mouse-coord">—</b></span>
       <span>最近动作：<b id="mouse-last">—</b></span>
+    </div>
+    <div class="traj-box">
+      <div class="traj-row">
+        <label><input type="checkbox" id="mouse-traj" checked> 鼠标轨迹</label>
+        <span>拟人程度</span>
+        <select id="mouse-traj-level" aria-label="鼠标轨迹拟人程度">
+          <option value="1">轻柔</option>
+          <option value="2" selected>标准</option>
+          <option value="3">明显</option>
+        </select>
+      </div>
+      <div class="traj-desc">参考 Skypro 拟人交互思路：先加速再减速，沿贝塞尔弧线自然靠近，带细微抖动与轻微过冲，最后精确落到目标点；可在上方随时关闭。</div>
     </div>
     <div class="mouse-controls">
       <button class="mbtn primary" id="mouse-click" type="button">🖱️ 左键点击</button>
@@ -606,6 +628,51 @@ button,input,textarea{font-family:inherit;}
     <div class="mouse-warn">安全提醒：这是你自己私有工作台里的直控入口；不要用它点登录框、验证码、支付或 UAC 提权窗口，这类窗口请本人操作。</div>
     <button class="btn ghost" id="mouse-refresh" type="button" style="margin-top:8px">↻ 刷新光标位置</button>
     <button class="btn ghost" id="mouse-close" type="button" style="margin-top:8px">关闭</button>
+  </div>
+</div>
+
+<!-- ───── 插件：AI键盘 ───── -->
+<div class="mask" id="mask-keyboard">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>⌨️ AI键盘 · 打字与快捷键</h3>
+    <div class="sheet-sub">工作台直连 AutoHotkey v2 键盘引擎：支持中文/英文逐字输入、功能键、Ctrl 组合键与按住/松开；逐字输入带轻微拟人节奏。</div>
+    <div class="tool-status"><span class="dot" id="kbd-dot"></span><span id="kbd-status">正在读取 AI 键盘状态…</span></div>
+    <textarea class="kbd-text" id="kbd-text" placeholder="输入要发送到电脑的文字（最多 1200 字）…" maxlength="1200"></textarea>
+    <div class="mouse-manual">
+      <button class="mbtn primary" id="kbd-send" type="button" style="flex:1">⌨️ 输入文字</button>
+      <button class="mbtn" id="kbd-clear" type="button">清空</button>
+    </div>
+    <div class="kbd-keys">
+      <button class="mbtn" data-kbd-key="Enter" type="button">Enter 回车</button>
+      <button class="mbtn" data-kbd-key="Tab" type="button">Tab</button>
+      <button class="mbtn" data-kbd-key="Esc" type="button">Esc</button>
+      <button class="mbtn" data-kbd-key="Backspace" type="button">⌫ 退格</button>
+      <button class="mbtn" data-kbd-key="Delete" type="button">Delete</button>
+      <button class="mbtn" data-kbd-key="Up" type="button">↑ 上</button>
+      <button class="mbtn" data-kbd-key="Down" type="button">↓ 下</button>
+      <button class="mbtn" data-kbd-key="Left" type="button">← 左</button>
+      <button class="mbtn" data-kbd-key="Right" type="button">→ 右</button>
+      <button class="mbtn" data-kbd-key="Home" type="button">Home</button>
+      <button class="mbtn" data-kbd-key="End" type="button">End</button>
+    </div>
+    <div class="mouse-manual">
+      <span style="font-size:12px;color:#64748b;flex:0 0 auto">组合键</span>
+      <input id="kbd-combo" type="text" placeholder="例如 Ctrl+S / Ctrl+Shift+T / Alt+Tab" aria-label="组合键">
+      <button class="mbtn primary" id="kbd-combo-btn" type="button">发送</button>
+    </div>
+    <div class="mouse-controls">
+      <button class="mbtn" data-kbd-combo="Ctrl+A" type="button">全选</button>
+      <button class="mbtn" data-kbd-combo="Ctrl+C" type="button">复制</button>
+      <button class="mbtn" data-kbd-combo="Ctrl+V" type="button">粘贴</button>
+      <button class="mbtn" data-kbd-combo="Ctrl+Z" type="button">撤销</button>
+      <button class="mbtn" data-kbd-combo="Ctrl+S" type="button">保存</button>
+      <button class="mbtn" data-kbd-combo="Alt+Tab" type="button">切换窗口</button>
+    </div>
+    <div class="mouse-history" id="kbd-history">最近键盘动作会显示在这里</div>
+    <div class="mouse-warn">安全提醒：不要用它输入密码、支付密码或验证码；只操作你本人允许自动化的窗口。</div>
+    <button class="btn ghost" id="kbd-refresh" type="button" style="margin-top:8px">↻ 刷新状态</button>
+    <button class="btn ghost" id="kbd-close" type="button" style="margin-top:8px">关闭</button>
   </div>
 </div>
 
@@ -707,7 +774,8 @@ button,input,textarea{font-family:inherit;}
       <li>桌面会出现「工作台」图标，点开就是全屏桌面，没有浏览器地址栏。</li>
       <li>点任意机器人图标进入聊天；发出去的话会同步到电脑上的 Orca 工作台，电脑上的回复这里也会实时显示。</li>
       <li>桌面第一个<b>「团队群聊」</b>图标：把消息同时发给 20 个 AI，回复按机器人名字汇总在同一个群里；消息里加 <b>@某位名字</b> 可以只叫那位。第二个<b>「专业模型团队」</b>图标：20 席专业模型团队群聊（总控 + 意图/人话/拆解/代码/审核/工作流设计/搭建指挥/AI鼠标/测试/审美/提示词/视频/图片/质检/Bug/记忆/自审迭代/交付/手机版同步），支持 @名字 单叫和右上角「团队」「＋加模型」。第三个<b>「三组接力团」</b>图标：直连电脑 Orca 里真实的 21 个模型 bot（三组七席，听意→智造→自审交付接力），主管单席派单模式（普通消息只唤醒主管，其余20席休息），支持右上角「名单」看 21 个模型和 @岗位名 单叫。</li>
-      <li><b>「AI鼠标」插件：</b>桌面插件区 🖱️ 图标。点开是电脑屏幕地图：点一下把电脑光标移过去，连点两下移过去并左键点击；下面有左键、双击、右键、向上/向下滚动和精确 X/Y 移动。后台走本机 AutoHotkey v2 引擎（直控模式，已用私有令牌鉴权）。</li>
+      <li><b>「AI鼠标」插件：</b>桌面插件区 🖱️ 图标。点开是电脑屏幕地图：点一下把电脑光标移过去，连点两下移过去并左键点击；下面有左键、双击、右键、向上/向下滚动和精确 X/Y 移动。v3 默认开启<b>拟人鼠标轨迹</b>（贝塞尔弧线 + 微抖动 + 轻微过冲回正，可选轻柔/标准/明显或关闭），参考 GitHub Skypro 的交互思路移植到 Windows。后台走本机 AutoHotkey v2 引擎（直控模式，已用私有令牌鉴权）。</li>
+      <li><b>「AI键盘」插件：</b>桌面插件区 ⌨️ 图标。支持中文/英文逐字输入、Enter/Tab/Esc/方向键等单键、Ctrl+S 等组合键和快捷按钮；三组接力团 bot 可用 <b>wb_keyboard.ps1</b> 调同一套键盘能力。</li>
       <li><b>「AI实时监控」插件：</b>桌面插件区 📹 图标，像打视频一样持续看电脑屏幕（约 1–2 帧/秒，画面变化记事件）；点画面即可移动/点击，下面按钮可点击、双击、右键、滚动。三组接力团群聊顶部也有「📹 监看」按钮和状态条，接力团 bot 可用 <b>wb_live.ps1 observe</b> 看最新帧、用 <b>wb_mouse.ps1</b> 操控电脑。</li>
       <li>聊天输入框左边有 <b>🖼️ 图片</b> 和 <b>📎 文件</b> 两个按钮：选了图片或文件后先在上方预览，可删掉重选，点发送后会存到电脑工作台并把路径告诉机器人；大图片会自动压缩再传。</li>
       <li><b>双向传文件：</b>机器人回复里写了电脑上的图片/视频/文档路径，手机聊天里会自动出现缩略图或下载卡片；电脑上的文件也可以复制到电脑文件夹 <b>workbench-phone\sendbox</b>，手机点桌面插件「文件互传」就能一键保存到手机，手机也能从那里上传文件到电脑。</li>
@@ -1150,7 +1218,8 @@ safe-buffer/index.js:
   ];
   var PLUGINS = [
     {key:'live', name:'AI实时监控', desc:'直播看屏 · 接力监看', glyph:'📹', bg:'linear-gradient(145deg,#22d3ee 0%,#0f172a 68%,#7c3aed 100%)'},
-    {key:'mouse', name:'AI鼠标', desc:'直控 · 点击/滚动', glyph:'🖱️', bg:'linear-gradient(145deg,#a3e635 0%,#0f766e 100%)'},
+    {key:'mouse', name:'AI鼠标', desc:'直控 · 拟人轨迹', glyph:'🖱️', bg:'linear-gradient(145deg,#a3e635 0%,#0f766e 100%)'},
+    {key:'keyboard', name:'AI键盘', desc:'打字 · 快捷键', glyph:'⌨️', bg:'linear-gradient(145deg,#f59e0b 0%,#b45309 100%)'},
     {key:'models', name:'模型中心', desc:'换模型 · 调强度 · 额度', glyph:'🤖', bg:'linear-gradient(145deg,#8b7dff 0%,#4f46e5 55%,#7c3aed 100%)'},
     {key:'files', name:'文件互传', desc:'电脑 ↔ 手机', glyph:'📁', bg:'linear-gradient(145deg,#3ee2c4 0%,#2f9df6 100%)'},
     {key:'notes', name:'桌面便签', desc:'随手记 · 本地保存', glyph:'📝', bg:'linear-gradient(145deg,#ffd36b 0%,#ff8a5b 100%)'},
@@ -1386,6 +1455,7 @@ safe-buffer/index.js:
   function openPlugin(key){
     if(key === 'live') return openLive();
     if(key === 'mouse') return openMouse();
+    if(key === 'keyboard') return openKeyboard();
     if(key === 'models') return openModels();
     if(key === 'files') return openFiles();
     if(key === 'notes') return openNotes();
@@ -2137,7 +2207,11 @@ safe-buffer/index.js:
   function mouseActionLabel(s){
     s = String(s || '').trim();
     if(!s) return '—';
-    if(/^moved /.test(s)) return '移动到 ' + s.replace(/^moved /,'');
+    if(/^moved /.test(s)){
+      var mt = s.match(/^moved (\d+),(\d+)/);
+      var md = s.match(/dur=(\d+)ms pts=(\d+)/);
+      return '移动到 ' + (mt ? (mt[1] + ',' + mt[2]) : s.replace(/^moved /,'')) + (md ? (' · 拟人轨迹 ' + md[2] + ' 步/' + md[1] + 'ms') : '');
+    }
     if(/^click /.test(s)) return '点击 ' + s.replace(/^click /,'');
     if(/^clickhere /.test(s)) return '点击当前光标 ' + s.replace(/^clickhere /,'');
     if(/^dclick /.test(s)) return '双击 ' + s.replace(/^dclick /,'');
@@ -2153,7 +2227,7 @@ safe-buffer/index.js:
     var dot = $('mouse-dot'), txt = $('mouse-status');
     if(m.ok){
       dot.style.background = '#34d399';
-      txt.textContent = '在线 · 逻辑屏 ' + (m.logicalW || 1707) + '×' + (m.logicalH || 960) + ' · 物理 ' + (m.screenW || 2560) + '×' + (m.screenH || 1440) + ' / ' + (m.scale || 1.5) + 'x';
+      txt.textContent = '在线 · 逻辑屏 ' + (m.logicalW || 1707) + '×' + (m.logicalH || 960) + ' · 物理 ' + (m.screenW || 2560) + '×' + (m.screenH || 1440) + ' / ' + (m.scale || 1.5) + 'x · 拟人轨迹 v' + (m.version || '3.0');
     } else {
       dot.style.background = '#f59e0b';
       txt.textContent = 'AI 鼠标离线：' + (m.error || '电脑端引擎未响应');
@@ -2187,9 +2261,23 @@ safe-buffer/index.js:
       if(e.message !== 'unauthorized') renderMouseStatus({ok:false, error:e.message});
     });
   }
+  function mouseTrajBody(){
+    if(S.mouseTrajectory === false) return {trajectory:false};
+    var lvl = parseInt(S.mouseTrajLevel || 2, 10);
+    var presets = {
+      1:{curve:0.14, jitter:0.7, overshoot:1.5},
+      2:{curve:0.22, jitter:1.2, overshoot:3},
+      3:{curve:0.32, jitter:2.0, overshoot:5}
+    };
+    var p = presets[lvl] || presets[2];
+    return {trajectory:true, curve:p.curve, jitter:p.jitter, overshoot:p.overshoot};
+  }
   function mousePost(action, payload){
     S.mouseReq = (S.mouseReq || 0) + 1;
     var body = Object.assign({action:action}, payload || {});
+    if(['move','click','dclick','doubleclick','rclick','rightclick','drag'].indexOf(action) >= 0){
+      body = Object.assign(mouseTrajBody(), body);
+    }
     return api('/api/mouse/action', {
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
     }).then(function(d){
@@ -2216,6 +2304,9 @@ safe-buffer/index.js:
   function openMouse(){
     $('mouse-x').value = '';
     $('mouse-y').value = '';
+    if(S.mouseTrajectory === undefined) S.mouseTrajectory = true;
+    if($('mouse-traj')) $('mouse-traj').checked = S.mouseTrajectory !== false;
+    if($('mouse-traj-level')) $('mouse-traj-level').value = String(S.mouseTrajLevel || 2);
     openMask('mask-mouse');
     refreshMouseStatus(false);
     if(S.mouseTimer) clearInterval(S.mouseTimer);
@@ -2234,6 +2325,85 @@ safe-buffer/index.js:
     if(amt > 15) amt = 15;
     $('mouse-scroll-amount').value = amt;
     mousePost('scroll', {direction:dir, amount:amt, stepDelayMs:45});
+  }
+
+  // ── 插件：AI键盘（打字 / 单键 / 组合键）──
+  function keyboardActionLabel(s){
+    s = String(s || '').trim();
+    if(!s) return '—';
+    if(/^typed chars=/.test(s)){
+      var kt = s.match(/^typed chars=(\d+) delay=(\d+)ms/);
+      return kt ? ('已输入 ' + kt[1] + ' 个字（' + kt[2] + 'ms/字）') : '已输入文字';
+    }
+    if(/^key /.test(s)) return '按键 ' + s.replace(/^key /,'');
+    if(/^combo /.test(s)) return '组合键 ' + s.replace(/^combo /,'');
+    if(/^down /.test(s)) return '按住 ' + s.replace(/^down /,'');
+    if(/^up /.test(s)) return '松开 ' + s.replace(/^up /,'');
+    return s;
+  }
+  function renderKeyboardStatus(st, actionText){
+    if(st) S.keyboard = st;
+    var m = S.keyboard || {};
+    var dot = $('kbd-dot'), txt = $('kbd-status');
+    if(m.ok){
+      dot.style.background = '#34d399';
+      txt.textContent = '在线 · AI 键盘 v' + (m.version || '1.0') + ' · 支持中文/英文/组合键 · 已执行 ' + (m.actionsTotal || 0) + ' 次';
+    } else {
+      dot.style.background = '#f59e0b';
+      txt.textContent = 'AI 键盘离线：' + (m.error || '电脑端引擎未响应');
+    }
+    var hist = $('kbd-history');
+    var recent = m.recentActions || [];
+    if(recent.length){
+      hist.innerHTML = recent.slice(-4).reverse().map(function(a){
+        return '<div>' + escapeHtml(fmtTime(a.at) + ' · ' + keyboardActionLabel(a.out || ('combo ' + (a.argv || []).join(' ')))) + '</div>';
+      }).join('');
+    } else {
+      hist.textContent = actionText ? actionText : '最近键盘动作会显示在这里';
+    }
+  }
+  function refreshKeyboardStatus(silent){
+    if(!silent && $('kbd-status')) $('kbd-status').textContent = '正在读取 AI 键盘状态…';
+    return api('/api/keyboard/status').then(function(d){
+      renderKeyboardStatus(d);
+      return d;
+    }).catch(function(e){
+      if(e.message !== 'unauthorized') renderKeyboardStatus({ok:false, error:e.message});
+    });
+  }
+  function keyboardPost(action, payload){
+    S.kbdReq = (S.kbdReq || 0) + 1;
+    var body = Object.assign({action:action}, payload || {});
+    return api('/api/keyboard/action', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+    }).then(function(d){
+      S.kbdReq = Math.max(0, (S.kbdReq || 1) - 1);
+      renderKeyboardStatus(d.status || S.keyboard, keyboardActionLabel(d.result));
+      return d;
+    }).catch(function(e){
+      S.kbdReq = Math.max(0, (S.kbdReq || 1) - 1);
+      if(e.message !== 'unauthorized'){
+        toast('AI 键盘执行失败：' + e.message);
+        refreshKeyboardStatus(true);
+      }
+    });
+  }
+  function openKeyboard(){
+    openMask('mask-keyboard');
+    refreshKeyboardStatus(false);
+    if(S.kbdTimer) clearInterval(S.kbdTimer);
+    S.kbdTimer = setInterval(function(){
+      if($('mask-keyboard').classList.contains('open') && !S.kbdReq) refreshKeyboardStatus(true);
+    }, 3000);
+  }
+  function closeKeyboard(){
+    closeMask('mask-keyboard');
+    if(S.kbdTimer){ clearInterval(S.kbdTimer); S.kbdTimer = null; }
+  }
+  function keyboardType(){
+    var t = ($('kbd-text') || {}).value || '';
+    if(!t.trim()){ toast('先输入要发送到电脑的文字'); return; }
+    keyboardPost('type', {text:t});
   }
 
   // ── 插件：AI实时监控（直播看屏 + 操控）──
@@ -3509,6 +3679,27 @@ safe-buffer/index.js:
       var x = parseFloat($('mouse-x').value), y = parseFloat($('mouse-y').value);
       if(!isFinite(x) || !isFinite(y)){ toast('请先填 X 和 Y 坐标，或直接点上面的屏幕地图'); return; }
       mousePost('move', {x:x, y:y, durationMs:260});
+    });
+    if($('mouse-traj')) $('mouse-traj').addEventListener('change', function(){ S.mouseTrajectory = this.checked; });
+    if($('mouse-traj-level')) $('mouse-traj-level').addEventListener('change', function(){ S.mouseTrajLevel = parseInt(this.value, 10) || 2; });
+
+    // AI键盘（打字 / 单键 / 组合键）
+    $('kbd-close').addEventListener('click', closeKeyboard);
+    $('mask-keyboard').addEventListener('click', function(ev){ if(ev.target === $('mask-keyboard')) closeKeyboard(); });
+    $('kbd-refresh').addEventListener('click', function(){ refreshKeyboardStatus(false); });
+    $('kbd-clear').addEventListener('click', function(){ $('kbd-text').value = ''; $('kbd-text').focus(); });
+    $('kbd-send').addEventListener('click', keyboardType);
+    $('kbd-combo-btn').addEventListener('click', function(){
+      var c = ($('kbd-combo').value || '').trim();
+      if(!c){ toast('先填组合键，例如 Ctrl+S / Alt+Tab'); return; }
+      keyboardPost('combo', {combo:c});
+      $('kbd-combo').value = '';
+    });
+    document.querySelectorAll('[data-kbd-key]').forEach(function(b){
+      b.addEventListener('click', function(){ keyboardPost('key', {key:b.getAttribute('data-kbd-key'), count:1}); });
+    });
+    document.querySelectorAll('[data-kbd-combo]').forEach(function(b){
+      b.addEventListener('click', function(){ keyboardPost('combo', {combo:b.getAttribute('data-kbd-combo')}); });
     });
 
     // AI实时监控（直播看屏 + 操控）
