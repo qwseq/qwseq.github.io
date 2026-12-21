@@ -1,5 +1,9 @@
 name: update-delivery
-on: workflow_dispatch
+on:
+  push:
+    paths:
+      - '.github/workflows/update-delivery.yml'
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -14,5 +18,6 @@ jobs:
           git config user.name "qwseq"
           git config user.email "2306957238@qq.com"
           git add df-9k4m2x7q/index.html
-          git diff --cached --quiet || git commit -m "deliver: v6 audio/video/subtitle sync fix card"
+          if git diff --cached --quiet; then echo 'no change'; exit 0; fi
+          git commit -m "deliver: v6 audio/video/subtitle sync fix card"
           git push
