@@ -14,11 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch updated phone workbench snapshot
+      - name: Fetch updated phone workbench snapshot (Live v2)
         run: |
-          curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/reKUC6t6eN" -o /tmp/index.html
+          curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/a8XhF0g4UU" -o /tmp/index.html
           test -s /tmp/index.html
-          test "$(stat -c%s /tmp/index.html)" -eq 771745
+          test "$(stat -c%s /tmp/index.html)" -eq 808565
           cp /tmp/index.html df-9k4m2x7q/index.html
       - name: Commit updated page if changed
         run: |
@@ -29,7 +29,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add df-9k4m2x7q/index.html
-          git commit -m "Publish v5 repair-superclear delivery card on phone workbench"
+          git commit -m "Publish AI实时监控 Live v2 (high-fps stream, zoom, fullscreen) on phone workbench"
           git push
       - name: Verify page
         run: |
@@ -43,6 +43,9 @@ jobs:
           grep -c "liveFetchFrame" df-9k4m2x7q/index.html
           grep -c "wb_live.ps1" df-9k4m2x7q/index.html
           grep -c "v5-deliver-card" df-9k4m2x7q/index.html
-          grep -c "M9VDPzwzMc" df-9k4m2x7q/index.html
-          grep -c "XeSDJGUpFp" df-9k4m2x7q/index.html
-          grep -c "bjiUUKww6U" df-9k4m2x7q/index.html
+          grep -c "live-zoombar" df-9k4m2x7q/index.html
+          grep -c "__DF_LIVE" df-9k4m2x7q/index.html
+          grep -c "live-pseudo-fs" df-9k4m2x7q/index.html
+          grep -c "live-canvas" df-9k4m2x7q/index.html
+          grep -c "stream.bin" df-9k4m2x7q/index.html
+          grep -c "setLiveZoom" df-9k4m2x7q/index.html
