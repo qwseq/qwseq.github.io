@@ -385,7 +385,7 @@ button,input,textarea{font-family:inherit;}
   .live-view{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0b1020;border:1px solid rgba(148,163,184,.45);box-shadow:0 10px 30px rgba(15,23,42,.28);touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain;}
   .live-stage{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;transition:transform .12s ease-out;}
   .live-stage.dragging{transition:none;}
-  .live-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b1020;display:none;}
+  .live-stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;background:#0b1020;display:none;}
   .live-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:13px;text-align:center;padding:18px;line-height:1.6;z-index:2;}
   .live-badge{position:absolute;left:10px;top:8px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.5px;padding:4px 8px;border-radius:999px;background:rgba(100,116,139,.92);color:#fff;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:4;}
   .live-badge.live{background:rgba(239,68,68,.94);}
@@ -401,11 +401,15 @@ button,input,textarea{font-family:inherit;}
   .live-zoombar button[disabled]{opacity:.38;cursor:default;}
   #live-zoom-val{min-width:36px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums;}
   #live-fs{font-size:11px;padding:0 8px;}
-  .live-view:fullscreen, .live-view.live-pseudo-fs{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important;z-index:100000!important;background:#000!important;margin:0!important;}
-  .live-view:fullscreen .live-stage, .live-view.live-pseudo-fs .live-stage{position:absolute;inset:0;width:100%;height:100%;}
-  .live-view:fullscreen .live-zoombar, .live-view.live-pseudo-fs .live-zoombar{top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;transform:scale(1.08);transform-origin:top right;}
-  .live-view:fullscreen .live-badge, .live-view.live-pseudo-fs .live-badge{top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;}
-  .live-view:fullscreen .live-meta, .live-view.live-pseudo-fs .live-meta{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:12px;}
+  .live-view.live-pseudo-fs{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;width:var(--live-fs-w,100vw)!important;height:100vh!important;height:var(--live-fs-h,100vh)!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important;z-index:100000!important;background:#000!important;margin:0!important;}
+  #mask-live.live-fs-host{background:#000!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+  #mask-live.live-fs-host .sheet{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;width:var(--live-fs-w,100vw)!important;height:100vh!important;height:var(--live-fs-h,100vh)!important;max-height:none!important;overflow:hidden!important;transform:none!important;border-radius:0!important;padding:0!important;background:#000!important;z-index:100000!important;}
+  #mask-live.live-fs-host .sheet > *{display:none!important;}
+  #mask-live.live-fs-host .sheet > #live-view{display:block!important;}
+  .live-view.live-pseudo-fs .live-stage{position:absolute;inset:0;width:100%;height:100%;}
+  .live-view.live-pseudo-fs .live-zoombar{top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;transform:scale(1.08);transform-origin:top right;}
+  .live-view.live-pseudo-fs .live-badge{top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;}
+  .live-view.live-pseudo-fs .live-meta{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:12px;}
   body.live-fs-lock{overflow:hidden!important;}
   .live-actions{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;margin-top:10px;}
   .live-actions .mbtn{font-size:12.5px;padding:11px 4px;}
@@ -2670,9 +2674,26 @@ safe-buffer/index.js:
     if(dispH > H){ dispH = H; dispW = H * aspect; }
     return {W:W, H:H, offX:(W - dispW) / 2, offY:(H - dispH) / 2, dispW:Math.max(1, dispW), dispH:Math.max(1, dispH)};
   }
+  // 显式给 canvas 定出 16:9 的显示框（不依赖手机浏览器对 canvas object-fit 的支持），
+  // 全屏竖屏时上下留黑边、横屏时左右留黑边，画面绝不被拉扁/拉长。
+  function layoutLiveCanvas(){
+    var canvas = $('live-canvas');
+    var lay = liveFrameLayout();
+    if(!canvas || !lay) return null;
+    var key = [lay.offX.toFixed(2), lay.offY.toFixed(2), lay.dispW.toFixed(2), lay.dispH.toFixed(2)].join(',');
+    if(S.liveCanvasBox !== key){
+      S.liveCanvasBox = key;
+      canvas.style.left = lay.offX.toFixed(2) + 'px';
+      canvas.style.top = lay.offY.toFixed(2) + 'px';
+      canvas.style.width = lay.dispW.toFixed(2) + 'px';
+      canvas.style.height = lay.dispH.toFixed(2) + 'px';
+    }
+    return lay;
+  }
   function renderLiveCursor(st){
     var cur = $('live-cursor');
     if(!cur) return;
+    layoutLiveCanvas();
     var lw = (st && st.logicalW) || (S.mouse && S.mouse.logicalW) || 1707;
     var lh = (st && st.logicalH) || (S.mouse && S.mouse.logicalH) || 960;
     if(st && st.cursorX != null && st.cursorX >= 0){
@@ -2723,68 +2744,70 @@ safe-buffer/index.js:
     S.liveZoom = {scale:1, panX:0, panY:0};
     var stage = $('live-stage');
     if(stage) stage.classList.remove('dragging');
+    layoutLiveCanvas();
     applyLiveTransform();
   }
   function liveIsFullscreen(){
     var view = $('live-view');
-    if(!view) return false;
-    return document.fullscreenElement === view || document.webkitFullscreenElement === view || view.classList.contains('live-pseudo-fs');
+    return !!(view && view.classList.contains('live-pseudo-fs'));
+  }
+  function syncLiveFsSize(){
+    var w = (window.visualViewport && window.visualViewport.width) ? window.visualViewport.width : (window.innerWidth || document.documentElement.clientWidth || 390);
+    var h = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : (window.innerHeight || document.documentElement.clientHeight || 640);
+    w = Math.max(120, Math.round(w)); h = Math.max(160, Math.round(h));
+    document.documentElement.style.setProperty('--live-fs-w', w + 'px');
+    document.documentElement.style.setProperty('--live-fs-h', h + 'px');
   }
   function updateLiveFsUi(){
     var btn = $('live-fs');
     var on = liveIsFullscreen();
     if(btn){ btn.textContent = on ? '✕ 退出' : '⛶ 全屏'; btn.classList.toggle('on', on); }
-    setTimeout(function(){ applyLiveTransform(); if(S.live) renderLiveCursor(S.live); }, 140);
+    if(on) syncLiveFsSize();
+    layoutLiveCanvas();
+    applyLiveTransform();
+    var refresh = function(){
+      if(liveIsFullscreen()) syncLiveFsSize();
+      layoutLiveCanvas();
+      applyLiveTransform();
+      if(S.live) renderLiveCursor(S.live);
+    };
+    setTimeout(refresh, 80);
+    setTimeout(refresh, 320);
   }
+  // 页内全屏：只给外层 mask/sheet 加类名并铺满视口，绝不搬动 #live-view / canvas 节点，
+  // 也不再调用原生 requestFullscreen（部分手机浏览器对普通 div 原生全屏会显示异常或黑屏/花屏）。
   function enterLivePseudoFs(){
-    var view = $('live-view');
-    if(!view || view.classList.contains('live-pseudo-fs')) return;
-    S.liveHomeParent = view.parentNode;
-    S.liveHomeNext = view.nextSibling;
-    document.body.appendChild(view);
+    var view = $('live-view'), mask = $('mask-live');
+    if(!view || !mask || view.classList.contains('live-pseudo-fs')) return;
+    syncLiveFsSize();
+    mask.classList.add('live-fs-host');
     view.classList.add('live-pseudo-fs');
     document.body.classList.add('live-fs-lock');
+    S.liveCanvasBox = '';
     updateLiveFsUi();
   }
   function exitLivePseudoFs(){
-    var view = $('live-view');
-    if(!view || !view.classList.contains('live-pseudo-fs')) return;
-    view.classList.remove('live-pseudo-fs');
+    var view = $('live-view'), mask = $('mask-live');
+    if(view) view.classList.remove('live-pseudo-fs');
+    if(mask) mask.classList.remove('live-fs-host');
     document.body.classList.remove('live-fs-lock');
-    if(S.liveHomeParent){
-      try{
-        var next = (S.liveHomeNext && S.liveHomeNext.parentNode === S.liveHomeParent) ? S.liveHomeNext : null;
-        S.liveHomeParent.insertBefore(view, next);
-      }catch(e){}
-    }
-    S.liveHomeParent = null; S.liveHomeNext = null;
+    S.liveCanvasBox = '';
     updateLiveFsUi();
   }
   function toggleLiveFullscreen(){
     var view = $('live-view');
     if(!view) return;
-    if(document.fullscreenElement === view || document.webkitFullscreenElement === view){
-      try{ (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document); }catch(e){}
-      return;
-    }
-    if(view.classList.contains('live-pseudo-fs')){ exitLivePseudoFs(); return; }
-    var rc = view.requestFullscreen || view.webkitRequestFullscreen || view.msRequestFullscreen;
-    if(rc){
-      try{
-        var p = rc.call(view);
-        if(p && p.catch){ p.catch(function(){ enterLivePseudoFs(); }); }
-        return;
-      }catch(e){}
-    }
-    enterLivePseudoFs();
+    if(view.classList.contains('live-pseudo-fs')) exitLivePseudoFs();
+    else enterLivePseudoFs();
   }
   function exitLiveFullscreen(){
     var view = $('live-view');
-    if(!view) return;
-    if(document.fullscreenElement === view || document.webkitFullscreenElement === view){
-      try{ (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document); }catch(e){}
-    }
-    if(view.classList.contains('live-pseudo-fs')) exitLivePseudoFs();
+    if(view && view.classList.contains('live-pseudo-fs')) exitLivePseudoFs();
+  }
+  function liveOnViewportChange(){
+    if(liveIsFullscreen()) syncLiveFsSize();
+    layoutLiveCanvas();
+    if(S.live) renderLiveCursor(S.live);
   }
   function liveViewFraction(ev){
     var view = $('live-view'), r = view.getBoundingClientRect();
@@ -2981,7 +3004,7 @@ safe-buffer/index.js:
   }
   function liveAfterFrame(meta){
     var canvas = $('live-canvas');
-    if(canvas) canvas.style.display = 'block';
+    if(canvas){ canvas.style.display = 'block'; layoutLiveCanvas(); }
     if($('live-placeholder')) $('live-placeholder').style.display = 'none';
     if($('live-badge')) $('live-badge').classList.add('live');
     if($('live-badge-text')) $('live-badge-text').textContent = 'LIVE';
@@ -3014,6 +3037,7 @@ safe-buffer/index.js:
       canvas.width = meta.width;
       canvas.height = meta.height;
     }
+    layoutLiveCanvas();
     var blob;
     try{ blob = new Blob([job.bytes], {type:'image/jpeg'}); }
     catch(e){ return; }
@@ -3318,6 +3342,10 @@ safe-buffer/index.js:
     $('live-badge-text').textContent = '待机';
     $('live-meta').textContent = '等待第一帧…';
     openMask('mask-live');
+    S.liveCanvasBox = '';
+    layoutLiveCanvas();
+    setTimeout(liveOnViewportChange, 80);
+    setTimeout(liveOnViewportChange, 300);
     liveStartFromUi();
   }
   function closeLive(){
@@ -3327,6 +3355,7 @@ safe-buffer/index.js:
     liveStopStream();
     S.liveDecoding = false; S.livePending = null;
     resetLiveZoom();
+    S.liveCanvasBox = '';
     closeMask('mask-live');
     if(S.live){ S.live.active = false; S.live.state = 'idle'; }
     S.liveActive = false;
@@ -4484,6 +4513,20 @@ safe-buffer/index.js:
     });
     $('btn-live-watch').addEventListener('click', function(){ openLive('relay-group'); });
     $('relay-live-open').addEventListener('click', function(){ openLive('relay-group'); });
+    window.addEventListener('resize', liveOnViewportChange);
+    window.addEventListener('orientationchange', function(){
+      setTimeout(liveOnViewportChange, 120);
+      setTimeout(liveOnViewportChange, 420);
+    });
+    if(window.visualViewport){
+      window.visualViewport.addEventListener('resize', liveOnViewportChange);
+    }
+    document.addEventListener('keydown', function(ev){
+      if((ev.key === 'Escape' || ev.key === 'Esc') && liveIsFullscreen()){
+        ev.preventDefault();
+        exitLiveFullscreen();
+      }
+    });
 
     // 便签与快捷工具
     $('notes-input').addEventListener('input', function(){ setNote(this.value); renderWidgets(); });
