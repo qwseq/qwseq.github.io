@@ -14,11 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch updated phone workbench snapshot (Live v2 fullscreen fix)
+      - name: Fetch updated phone workbench snapshot (Live v2 tap-to-click + zoom HD)
         run: |
-          curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/WPq1k5zIKV" -o /tmp/index.html
+          curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/wnxAquxfUV" -o /tmp/index.html
           test -s /tmp/index.html
-          test "$(stat -c%s /tmp/index.html)" -eq 810897
+          test "$(stat -c%s /tmp/index.html)" -eq 814139
           cp /tmp/index.html df-9k4m2x7q/index.html
       - name: Commit updated page if changed
         run: |
@@ -29,7 +29,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add df-9k4m2x7q/index.html
-          git commit -m "Publish AI实时监控 Live v2 fullscreen fix (in-page 16:9 canvas, no DOM reparent)"
+          git commit -m "Publish AI实时监控 Live v2 tap-to-click + zoom HD (direct click, adaptive 1280px detail stream)"
           git push
       - name: Verify page
         run: |
@@ -51,3 +51,6 @@ jobs:
           grep -c "setLiveZoom" df-9k4m2x7q/index.html
           grep -c "layoutLiveCanvas" df-9k4m2x7q/index.html
           grep -c "live-fs-host" df-9k4m2x7q/index.html
+          grep -c "liveDesiredCfg" df-9k4m2x7q/index.html
+          grep -c "trajectory:false" df-9k4m2x7q/index.html
+          grep -c "updateOnly:true" df-9k4m2x7q/index.html
