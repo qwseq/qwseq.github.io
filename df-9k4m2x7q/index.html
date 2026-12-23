@@ -385,7 +385,7 @@ button,input,textarea{font-family:inherit;}
   .live-view{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0b1020;border:1px solid rgba(148,163,184,.45);box-shadow:0 10px 30px rgba(15,23,42,.28);touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain;}
   .live-stage{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;transition:transform .12s ease-out;}
   .live-stage.dragging{transition:none;}
-  .live-stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;background:#0b1020;display:none;}
+  .live-stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;background:#0b1020;display:none;image-rendering:auto;}
   .live-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:13px;text-align:center;padding:18px;line-height:1.6;z-index:2;}
   .live-badge{position:absolute;left:10px;top:8px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.5px;padding:4px 8px;border-radius:999px;background:rgba(100,116,139,.92);color:#fff;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:4;}
   .live-badge.live{background:rgba(239,68,68,.94);}
@@ -700,7 +700,7 @@ button,input,textarea{font-family:inherit;}
   <div class="sheet">
     <div class="sheet-handle"></div>
     <h3>📹 AI实时监控 · 直播看电脑</h3>
-    <div class="sheet-sub">Live v2 流式直播看屏：电脑端高速抓屏，本机走二进制推流，手机公网走 P2P 直连推送（弱网自动降级），像打视频一样连续流畅。支持双指/滚轮/按钮放大缩小、放大后拖动平移、全屏观看；三组接力团和手机都能实时看屏 + 用 AI 鼠标直接操控。</div>
+    <div class="sheet-sub">Live v2 流式直播看屏：电脑端高速抓屏，本机走二进制推流，手机公网走 P2P 直连推送（弱网自动降级），像打视频一样连续流畅。支持双指/滚轮/按钮放大缩小、放大后拖动平移、全屏观看；放大画面时自动切换到更高分辨率的高清流。点画面一下=直接左键点击（不滑行），双击/右键/滚动用下面按钮；三组接力团和手机都能实时看屏 + 用 AI 鼠标直接操控。</div>
     <div class="tool-status"><span class="dot" id="live-dot"></span><span id="live-status">正在开启实时监控…</span></div>
     <div class="live-view" id="live-view">
       <div class="live-stage" id="live-stage">
@@ -738,7 +738,7 @@ button,input,textarea{font-family:inherit;}
       <button class="mbtn ok" id="live-scroll-down" type="button">▼ 向下滚动</button>
     </div>
     <div class="live-events" id="live-events">画面有变化时，这里会列出最近的变化事件；三组接力团可用 wb_live.ps1 observe 看同一帧。</div>
-    <div class="mouse-warn">大白话：上面这块就是电脑屏幕的“直播画面”，画面变了才记一笔；点画面一下把光标移过去、连点两下直接左键点击，下面按钮可点击/滚动。安全提醒：不要用它点登录框、验证码、支付或 UAC 提权窗口，这类窗口请本人操作。</div>
+    <div class="mouse-warn">大白话：上面这块就是电脑屏幕的“直播画面”，画面变了才记一笔。点画面一下=立刻在点击位置按左键（光标直接到位，不会来回滑）；要双击/右键/滚动请用下面的按钮。把画面放大后会自动换成更高清的分辨率，放大看字更清楚。安全提醒：不要用它点登录框、验证码、支付或 UAC 提权窗口，这类窗口请本人操作。</div>
     <button class="btn ghost" id="live-close" type="button" style="margin-top:8px">关闭直播</button>
   </div>
 </div>
@@ -2739,6 +2739,7 @@ safe-buffer/index.js:
     z.scale = newScale;
     applyLiveTransform();
     if(S.live) renderLiveCursor(S.live);
+    scheduleLiveQualityUpdate();
   }
   function resetLiveZoom(){
     S.liveZoom = {scale:1, panX:0, panY:0};
@@ -3033,11 +3034,6 @@ safe-buffer/index.js:
     var canvas = $('live-canvas');
     if(!canvas) return;
     var meta = job.meta || {};
-    if(meta.width && meta.height && (canvas.width !== meta.width || canvas.height !== meta.height)){
-      canvas.width = meta.width;
-      canvas.height = meta.height;
-    }
-    layoutLiveCanvas();
     var blob;
     try{ blob = new Blob([job.bytes], {type:'image/jpeg'}); }
     catch(e){ return; }
@@ -3048,8 +3044,16 @@ safe-buffer/index.js:
     };
     var commit = function(src){
       try{
+        // 解码完成后同一帧内再切画布像素尺寸并立刻绘制，切高清流时不会闪白/闪黑
+        if(meta.width && meta.height && (canvas.width !== meta.width || canvas.height !== meta.height)){
+          canvas.width = meta.width;
+          canvas.height = meta.height;
+        }
         var ctx = canvas.getContext('2d');
-        if(ctx && src) ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+        if(ctx && src){
+          try{ ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }catch(e){}
+          ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+        }
         if(src && src.close){ try{ src.close(); }catch(e){} }
         liveAfterFrame(meta);
       }catch(e){}
@@ -3222,6 +3226,7 @@ safe-buffer/index.js:
           S.liveTransport = (info && info.transport === 'mqtt') ? '云端中继连接中…' : 'P2P直连中…';
         } else if(state === 'open'){
           S.liveTransport = (info && info.transport === 'mqtt') ? '云端中继流' : 'P2P直连流';
+          scheduleLiveQualityUpdate();
         } else if(state === 'fail'){
           S.liveStreamActive = false;
           if($('mask-live').classList.contains('open') && S.live && S.live.active) liveStartPollingFallback();
@@ -3266,16 +3271,67 @@ safe-buffer/index.js:
       }
     });
   }
-  function liveStartCfgForUi(){
+  function liveDesiredCfg(){
     var cloud = !!(window.__DF_LIVE && window.__DF_LIVE.supported);
-    if(cloud) return {fps:12, width:800, quality:45};
+    var zoomed = !!(S.liveZoom && S.liveZoom.scale > 1.05);
+    if(cloud){
+      var mqttRelay = (S.liveTransport || '').indexOf('中继') >= 0;
+      if(zoomed && mqttRelay) return {fps:4, width:1120, quality:52};
+      if(zoomed) return {fps:10, width:1280, quality:56};
+      return {fps:12, width:800, quality:45};
+    }
+    if(zoomed) return {fps:13, width:1600, quality:68};
     return {fps:14, width:1280, quality:55};
+  }
+  function liveCfgKey(cfg){
+    return (cfg.fps || 0) + ':' + (cfg.width || 0) + ':' + (cfg.quality || 0);
+  }
+  function cancelLiveQualityUpdate(){
+    if(S.liveQualityTimer){ clearTimeout(S.liveQualityTimer); S.liveQualityTimer = null; }
+  }
+  function applyLiveStreamConfig(){
+    if(!$('mask-live').classList.contains('open')) return;
+    if(!S.live || !S.live.active || !S.liveStreamWasActive) return;
+    if(S.liveQualityBusy){ S.liveQualityPending = true; return; }
+    var cfg = liveDesiredCfg();
+    var key = liveCfgKey(cfg);
+    if(S.liveQualityKey === key) return;
+    S.liveQualityKey = key;
+    S.liveStartCfg = cfg;
+    S.liveQualityBusy = true;
+    api('/api/live/start?viewer=panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({viewer:'panel', fps:cfg.fps, width:cfg.width, quality:cfg.quality, updateOnly:true})}).then(function(st){
+      if(st && st.ok !== false && st.active && $('mask-live').classList.contains('open')) renderLiveStatus(st);
+    }).catch(function(){}).finally(function(){
+      S.liveQualityBusy = false;
+      if(S.liveQualityPending){
+        S.liveQualityPending = false;
+        if($('mask-live').classList.contains('open') && S.live && S.live.active){
+          var cur = liveDesiredCfg();
+          if(S.liveQualityKey !== liveCfgKey(cur)) applyLiveStreamConfig();
+        }
+      }
+    });
+  }
+  function scheduleLiveQualityUpdate(){
+    cancelLiveQualityUpdate();
+    if(!$('mask-live').classList.contains('open')) return;
+    if(!S.live || !S.live.active || !S.liveStreamWasActive) return;
+    S.liveQualityTimer = setTimeout(function(){
+      S.liveQualityTimer = null;
+      applyLiveStreamConfig();
+    }, 280);
+  }
+  function liveStartCfgForUi(){
+    return liveDesiredCfg();
   }
   function liveStartFromUi(){
     var btn = $('live-toggle');
     if(btn) btn.disabled = true;
+    cancelLiveQualityUpdate();
+    S.liveQualityPending = false;
     var cfg = liveStartCfgForUi();
     S.liveStartCfg = cfg;
+    S.liveQualityKey = liveCfgKey(cfg);
     return api('/api/live/start?viewer=panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({viewer:'panel', fps:cfg.fps, width:cfg.width, quality:cfg.quality})}).then(function(st){
       if(btn) btn.disabled = false;
       S.liveFrameSeq = -1; S.liveGotAt = 0; S.liveFrameCount = 0; S.liveFrameTimes = []; S.liveStreamWasActive = true;
@@ -3299,6 +3355,8 @@ safe-buffer/index.js:
   function liveStopFromUi(closeAfter){
     var btn = $('live-toggle');
     if(btn) btn.disabled = true;
+    cancelLiveQualityUpdate();
+    S.liveQualityKey = '';
     return api('/api/live/stop?viewer=panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({viewer:'panel'})}).then(function(st){
       if(btn) btn.disabled = false;
       liveStopStream();
@@ -3329,6 +3387,8 @@ safe-buffer/index.js:
     S.liveStreamRetry = 0;
     S.liveTransport = '';
     S.liveStreamToken = 0;
+    S.liveClickGuard = null;
+    cancelLiveQualityUpdate();
     resetLiveZoom();
     if(S.liveTimer){ clearTimeout(S.liveTimer); S.liveTimer = null; }
     var canvas = $('live-canvas');
@@ -3351,6 +3411,10 @@ safe-buffer/index.js:
   function closeLive(){
     if(S.liveTimer){ clearTimeout(S.liveTimer); S.liveTimer = null; }
     S.liveReqBusy = false;
+    cancelLiveQualityUpdate();
+    S.liveQualityPending = false;
+    S.liveQualityKey = '';
+    S.liveClickGuard = null;
     exitLiveFullscreen();
     liveStopStream();
     S.liveDecoding = false; S.livePending = null;
@@ -3368,11 +3432,13 @@ safe-buffer/index.js:
   }
   function liveRefreshFromUi(){
     if(!(S.live && S.live.active)){ liveStartFromUi(); return; }
+    cancelLiveQualityUpdate();
     liveStopStream();
     S.liveFrameSeq = -1; S.liveGotAt = 0; S.liveFrameCount = 0; S.liveFrameTimes = [];
     S.liveDecoding = false; S.livePending = null; S.liveStreamRetry = 0;
     S.liveStreamWasActive = true;
     startLiveStream();
+    scheduleLiveQualityUpdate();
     if(S.liveTimer){ clearTimeout(S.liveTimer); S.liveTimer = null; }
     S.liveTimer = setTimeout(liveTick, 350);
     toast('直播流已刷新');
@@ -4501,15 +4567,12 @@ safe-buffer/index.js:
       if(S.liveSuppressClick){ S.liveSuppressClick = false; return; }
       if(ev.target && ev.target.closest && ev.target.closest('.live-zoombar')) return;
       var pt = livePadPoint(ev);
-      if(S.liveTapTimer){
-        clearTimeout(S.liveTapTimer); S.liveTapTimer = null;
-        mousePost('click', {x:pt.x, y:pt.y, button:'left', count:1});
-      } else {
-        S.liveTapTimer = setTimeout(function(){
-          S.liveTapTimer = null;
-          mousePost('move', {x:pt.x, y:pt.y, durationMs:220});
-        }, 270);
-      }
+      var now = Date.now();
+      var g = S.liveClickGuard;
+      if(g && (now - g.at) < 240 && Math.abs(pt.x - g.x) <= 10 && Math.abs(pt.y - g.y) <= 10) return;
+      S.liveClickGuard = {x:pt.x, y:pt.y, at:now};
+      // 点画面一下 = 立即直接左键点击；不做轨迹滑行/过冲，避免“点到了还反复滑动”
+      mousePost('click', {x:pt.x, y:pt.y, button:'left', count:1, durationMs:0, trajectory:false});
     });
     $('btn-live-watch').addEventListener('click', function(){ openLive('relay-group'); });
     $('relay-live-open').addEventListener('click', function(){ openLive('relay-group'); });
