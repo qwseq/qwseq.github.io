@@ -380,18 +380,33 @@ button,input,textarea{font-family:inherit;}
   .kbd-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
   .kbd-keys .mbtn{font-size:12px;padding:10px 4px;min-height:40px;}
   #mask-keyboard .sheet{max-height:92vh;overflow-y:auto;}
-/* ── AI实时监控（Live 直播看屏）── */
+/* ── AI实时监控（Live 直播看屏 v2：二进制流式画面 + 缩放/全屏）── */
   #mask-live .sheet{max-height:94vh;overflow-y:auto;}
-  .live-view{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0b1020;border:1px solid rgba(148,163,184,.45);box-shadow:0 10px 30px rgba(15,23,42,.28);touch-action:manipulation;cursor:crosshair;user-select:none;}
-  .live-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b1020;display:none;}
-  .live-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:13px;text-align:center;padding:18px;line-height:1.6;}
-  .live-badge{position:absolute;left:10px;top:8px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.5px;padding:4px 8px;border-radius:999px;background:rgba(100,116,139,.92);color:#fff;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .live-view{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0b1020;border:1px solid rgba(148,163,184,.45);box-shadow:0 10px 30px rgba(15,23,42,.28);touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain;}
+  .live-stage{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;transition:transform .12s ease-out;}
+  .live-stage.dragging{transition:none;}
+  .live-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b1020;display:none;}
+  .live-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:13px;text-align:center;padding:18px;line-height:1.6;z-index:2;}
+  .live-badge{position:absolute;left:10px;top:8px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.5px;padding:4px 8px;border-radius:999px;background:rgba(100,116,139,.92);color:#fff;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:4;}
   .live-badge.live{background:rgba(239,68,68,.94);}
   .live-badge i{width:6px;height:6px;border-radius:50%;background:#fff;display:inline-block;}
   .live-badge.live i{animation:livePulse 1.1s infinite;}
   @keyframes livePulse{0%{opacity:1;}50%{opacity:.25;}100%{opacity:1;}}
-  .live-meta{position:absolute;left:10px;bottom:8px;font-size:11px;color:#e2e8f0;background:rgba(15,23,42,.68);border-radius:8px;padding:4px 8px;pointer-events:none;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .live-cursor{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fb7185;border:2px solid #fff;box-shadow:0 0 0 4px rgba(251,113,133,.28),0 0 12px rgba(251,113,133,.85);left:50%;top:50%;transition:left .12s linear,top .12s linear;pointer-events:none;display:none;}
+  .live-meta{position:absolute;left:10px;bottom:8px;font-size:11px;color:#e2e8f0;background:rgba(15,23,42,.68);border-radius:8px;padding:4px 8px;pointer-events:none;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:4;}
+  .live-cursor{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fb7185;border:2px solid #fff;box-shadow:0 0 0 4px rgba(251,113,133,.28),0 0 12px rgba(251,113,133,.85);left:50%;top:50%;transition:left .08s linear,top .08s linear;pointer-events:none;display:none;z-index:3;}
+  .live-zoombar{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:4px;z-index:6;background:rgba(15,23,42,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(148,163,184,.35);border-radius:999px;padding:3px 5px;color:#e2e8f0;font-size:11px;}
+  .live-zoombar button{border:0;background:rgba(255,255,255,.12);color:#e2f7ff;min-width:26px;height:26px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;padding:0 7px;line-height:1;white-space:nowrap;}
+  .live-zoombar button:active{background:rgba(34,211,238,.4);}
+  .live-zoombar button.on{background:#22d3ee;color:#083344;}
+  .live-zoombar button[disabled]{opacity:.38;cursor:default;}
+  #live-zoom-val{min-width:36px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums;}
+  #live-fs{font-size:11px;padding:0 8px;}
+  .live-view:fullscreen, .live-view.live-pseudo-fs{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important;z-index:100000!important;background:#000!important;margin:0!important;}
+  .live-view:fullscreen .live-stage, .live-view.live-pseudo-fs .live-stage{position:absolute;inset:0;width:100%;height:100%;}
+  .live-view:fullscreen .live-zoombar, .live-view.live-pseudo-fs .live-zoombar{top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;transform:scale(1.08);transform-origin:top right;}
+  .live-view:fullscreen .live-badge, .live-view.live-pseudo-fs .live-badge{top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;}
+  .live-view:fullscreen .live-meta, .live-view.live-pseudo-fs .live-meta{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:12px;}
+  body.live-fs-lock{overflow:hidden!important;}
   .live-actions{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;margin-top:10px;}
   .live-actions .mbtn{font-size:12.5px;padding:11px 4px;}
   .live-events{margin-top:8px;font-size:11.5px;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 9px;min-height:34px;line-height:1.65;word-break:break-all;}
@@ -681,14 +696,23 @@ button,input,textarea{font-family:inherit;}
   <div class="sheet">
     <div class="sheet-handle"></div>
     <h3>📹 AI实时监控 · 直播看电脑</h3>
-    <div class="sheet-sub">参考 GitHub 开源项目 Freefall 的 Live mode：像打视频一样持续看电脑屏幕，画面有明显变化才记事件；三组接力团和手机都能实时看屏 + 用 AI 鼠标直接操控。画面大约 1–2 帧/秒，省流量也不卡。</div>
+    <div class="sheet-sub">Live v2 流式直播看屏：电脑端高速抓屏，本机走二进制推流，手机公网走 P2P 直连推送（弱网自动降级），像打视频一样连续流畅。支持双指/滚轮/按钮放大缩小、放大后拖动平移、全屏观看；三组接力团和手机都能实时看屏 + 用 AI 鼠标直接操控。</div>
     <div class="tool-status"><span class="dot" id="live-dot"></span><span id="live-status">正在开启实时监控…</span></div>
     <div class="live-view" id="live-view">
-      <img id="live-img" alt="电脑屏幕实时画面">
+      <div class="live-stage" id="live-stage">
+        <canvas id="live-canvas" width="960" height="540" aria-label="电脑屏幕实时画面"></canvas>
+        <div class="live-cursor" id="live-cursor"></div>
+      </div>
       <div class="live-placeholder" id="live-placeholder">正在连接电脑屏幕直播…</div>
       <div class="live-badge" id="live-badge"><i></i><span id="live-badge-text">待机</span></div>
       <div class="live-meta" id="live-meta">等待第一帧…</div>
-      <div class="live-cursor" id="live-cursor"></div>
+      <div class="live-zoombar" id="live-zoombar">
+        <button id="live-zoom-out" type="button" title="缩小">−</button>
+        <span id="live-zoom-val">100%</span>
+        <button id="live-zoom-in" type="button" title="放大">＋</button>
+        <button id="live-zoom-reset" type="button" title="恢复100%">复位</button>
+        <button id="live-fs" type="button" title="全屏/退出全屏">⛶ 全屏</button>
+      </div>
     </div>
     <div class="live-actions">
       <button class="mbtn primary" id="live-toggle" type="button">⏹ 停止直播</button>
@@ -1156,6 +1180,190 @@ safe-buffer/index.js:
     var ct = (responseMsg.headers && responseMsg.headers['content-type']) || 'application/json; charset=utf-8';
     return new Response(bytes, { status: responseMsg.status || 200, headers:{'Content-Type':ct} });
   }
+
+  // ── Live v2 公网直播通道：P2P 专用数据连接优先，失败降级 MQTT 中继 ──
+  var L = { seq:0, active:false, p2pConn:null, mqtt:null, mqTimer:null, stateCb:null, frameCb:null, sid:'', transport:'', gotFrame:false, reportedOpen:false };
+  function liveParsePacket(u8){
+    if(!u8 || u8.length < 6) return null;
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    var mlen = dv.getUint32(0, false);
+    if(mlen <= 0 || mlen > 8192 || u8.length < 4 + mlen) return null;
+    var metaStr = '';
+    try{ metaStr = new TextDecoder('utf-8').decode(u8.subarray(4, 4 + mlen)); }
+    catch(e){ for(var i=0;i<mlen;i++){ metaStr += String.fromCharCode(u8[4+i]); } try{ metaStr = decodeURIComponent(escape(metaStr)); }catch(e2){} }
+    var meta; try{ meta = JSON.parse(metaStr); }catch(e){ return null; }
+    var jlen = meta && meta.jlen || 0;
+    if(jlen <= 0 || u8.length < 4 + mlen + jlen) return null;
+    return { meta: meta, jpeg: u8.subarray(4 + mlen, 4 + mlen + jlen) };
+  }
+  function liveToU8(data){
+    if(!data) return null;
+    if(typeof ArrayBuffer !== 'undefined' && data instanceof ArrayBuffer) return new Uint8Array(data);
+    if(typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView && ArrayBuffer.isView(data)) return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    return null;
+  }
+  function liveEmitState(state, info){
+    try{ if(L.stateCb) L.stateCb(state, info || { transport: L.transport }); }catch(e){}
+  }
+  function liveCleanupLive(){
+    if(L.p2pConn){ try{ L.p2pConn.close(); }catch(e){} }
+    L.p2pConn = null;
+    if(L.mqtt){ try{ L.mqtt.end(true); }catch(e){} }
+    L.mqtt = null;
+    if(L.mqTimer){ clearTimeout(L.mqTimer); L.mqTimer = null; }
+  }
+  function liveHandleControl(msg){
+    if(!msg || !msg.type) return;
+    if(msg.type === 'live_state'){
+      if(msg.state === 'connecting') liveEmitState('connecting', { transport: msg.transport });
+      else if(msg.state === 'open'){ L.transport = msg.transport || L.transport; }
+      else if(msg.state === 'fail'){ liveFail(msg.reason); }
+    }
+  }
+  function liveSendAck(seq){
+    try{
+      if(L.p2pConn && L.p2pConn.open) L.p2pConn.send({ type:'live_ack', seq:seq });
+      else if(L.mqtt && L.mqtt.connected) L.mqtt.publish(MQ_BASE + '/live/' + L.sid + '/ctl', JSON.stringify({ type:'live_ack', sid:L.sid, seq:seq }), { qos:0 });
+    }catch(e){}
+  }
+  function liveOnPacket(u8){
+    if(!L.active) return;
+    var pkt = liveParsePacket(u8);
+    if(!pkt) return;
+    if(!L.gotFrame){
+      L.gotFrame = true;
+      if(L.mqTimer){ clearTimeout(L.mqTimer); L.mqTimer = null; }
+      if(!L.reportedOpen){ L.reportedOpen = true; liveEmitState('open', { transport: L.transport }); }
+    }
+    try{ if(L.frameCb) L.frameCb(pkt.meta, pkt.jpeg); }catch(e){}
+    liveSendAck(pkt.meta.seq || 0);
+  }
+  function liveFail(reason){
+    if(!L.active) return;
+    L.active = false;
+    var tr = L.transport;
+    liveCleanupLive();
+    liveEmitState('fail', { transport: tr, reason: reason || '' });
+  }
+  function liveTryMqtt(seqToken){
+    if(seqToken !== L.seq || !L.active) return;
+    if(L.mqtt) return;
+    if(L.mqTimer){ clearTimeout(L.mqTimer); L.mqTimer = null; }
+    if(typeof mqtt === 'undefined'){ liveFail('mqtt_missing'); return; }
+    L.transport = 'mqtt';
+    liveEmitState('connecting', { transport: 'mqtt' });
+    var client;
+    try{
+      client = mqtt.connect(MQTT_URL, { clientId:'dflv-' + Math.random().toString(36).slice(2,12), reconnectPeriod:2500, connectTimeout:9000, keepalive:30, clean:true });
+    }catch(e){ liveFail('mqtt_connect'); return; }
+    L.mqtt = client;
+    var frameTopic = MQ_BASE + '/live/' + L.sid + '/frame';
+    var respTopic = MQ_BASE + '/live/' + L.sid + '/resp';
+    var ctlTopic = MQ_BASE + '/live/' + L.sid + '/ctl';
+    client.on('connect', function(){
+      if(seqToken !== L.seq || !L.active){ try{ client.end(true); }catch(e){} return; }
+      client.subscribe([frameTopic, respTopic], { qos:0 }, function(){
+        try{ client.publish(ctlTopic, JSON.stringify({ type:'live_hello', sid:L.sid, fps:6, width:800, quality:45 }), { qos:0 }); }catch(e){}
+      });
+      if(!L.gotFrame && !L.mqTimer){
+        L.mqTimer = setTimeout(function(){
+          if(seqToken === L.seq && L.active && !L.gotFrame) liveFail('mqtt_timeout');
+        }, 7000);
+      }
+    });
+    client.on('message', function(topic, payload){
+      if(seqToken !== L.seq || !L.active) return;
+      if(topic === frameTopic){
+        var u8 = liveToU8(payload);
+        if(u8) liveOnPacket(u8);
+      } else if(topic === respTopic){
+        try{ liveHandleControl(JSON.parse(payload.toString('utf8'))); }catch(e){}
+      }
+    });
+    client.on('error', function(){
+      if(seqToken === L.seq && L.active && !L.gotFrame) liveFail('mqtt_error');
+    });
+    client.on('close', function(){
+      if(seqToken === L.seq && L.active && L.gotFrame) liveEmitState('fail', { transport:'mqtt' });
+    });
+  }
+  function liveTryPeer(seqToken){
+    if(seqToken !== L.seq || !L.active) return;
+    L.transport = 'p2p';
+    liveEmitState('connecting', { transport: 'p2p' });
+    var p = B.peer;
+    if(typeof Peer === 'undefined' || !p || p.destroyed || !p.open || !B.open){
+      liveTryMqtt(seqToken);
+      return;
+    }
+    var conn;
+    try{ conn = p.connect(BRIDGE_ID, { reliable:true }); }
+    catch(e){ liveTryMqtt(seqToken); return; }
+    L.p2pConn = conn;
+    conn.on('open', function(){
+      if(seqToken !== L.seq || !L.active){ try{ conn.close(); }catch(e){} return; }
+      try{ conn.send({ type:'live_hello', sid:L.sid, fps:12, width:800, quality:45 }); }catch(e){}
+    });
+    conn.on('data', function(msg){
+      if(seqToken !== L.seq || !L.active) return;
+      var u8 = liveToU8(msg);
+      if(u8){ liveOnPacket(u8); return; }
+      if(msg && typeof msg === 'object') liveHandleControl(msg);
+    });
+    conn.on('close', function(){
+      if(seqToken !== L.seq || !L.active) return;
+      if(!L.gotFrame) liveTryMqtt(seqToken);
+      else liveEmitState('fail', { transport:'p2p' });
+    });
+    conn.on('error', function(){
+      if(seqToken !== L.seq || !L.active) return;
+      if(!L.gotFrame){ try{ conn.close(); }catch(e){} liveTryMqtt(seqToken); }
+    });
+    if(!L.mqTimer){
+      L.mqTimer = setTimeout(function(){
+        L.mqTimer = null;
+        if(seqToken !== L.seq || !L.active || L.gotFrame) return;
+        try{ conn.close(); }catch(e){}
+        L.p2pConn = null;
+        liveTryMqtt(seqToken);
+      }, 6500);
+    }
+  }
+  window.__DF_LIVE = {
+    supported: true,
+    start: function(cfg, handlers){
+      cfg = cfg || {}; handlers = handlers || {};
+      if(L.active) window.__DF_LIVE.stop();
+      L.seq++;
+      L.active = true; L.gotFrame = false; L.reportedOpen = false; L.transport = '';
+      L.frameCb = handlers.onFrame || null; L.stateCb = handlers.onState || null;
+      L.sid = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      var token = L.seq;
+      if(B.mqttOpen && !(B.peer && B.peer.open && B.open)){
+        liveTryMqtt(token);
+      } else if(B.peer && !B.peer.destroyed && B.peer.open && B.open){
+        liveTryPeer(token);
+      } else {
+        waitOpen(6000).then(function(ok){
+          if(token !== L.seq || !L.active) return;
+          if(!ok){ liveFail('bridge_offline'); return; }
+          liveTryPeer(token);
+        });
+      }
+    },
+    stop: function(){
+      L.active = false; L.seq++;
+      if(L.p2pConn){
+        try{ L.p2pConn.send({ type:'live_stop' }); }catch(e){}
+        try{ L.p2pConn.close(); }catch(e){}
+      }
+      if(L.mqtt && L.mqtt.connected && L.sid){
+        try{ L.mqtt.publish(MQ_BASE + '/live/' + L.sid + '/ctl', JSON.stringify({ type:'live_stop', sid:L.sid }), { qos:0 }); }catch(e){}
+      }
+      liveCleanupLive();
+      L.frameCb = null; L.stateCb = null; L.gotFrame = false; L.reportedOpen = false;
+    }
+  };
 
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
   window.fetch = function(input, init){
@@ -2440,10 +2648,27 @@ safe-buffer/index.js:
     keyboardPost('type', {text:t});
   }
 
-  // ── 插件：AI实时监控（直播看屏 + 操控）──
+// ── 插件：AI实时监控（Live v2：二进制流式画面 + 缩放 + 全屏 + 操控）──
+  var LIVE_ZOOM_MIN = 1, LIVE_ZOOM_MAX = 5;
+  function liveZoomState(){
+    if(!S.liveZoom) S.liveZoom = {scale:1, panX:0, panY:0};
+    return S.liveZoom;
+  }
+  function liveClamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
   function liveCursorLabel(st){
     if(!st || st.cursorX == null) return '—';
     return '(' + st.cursorX + ', ' + st.cursorY + ')';
+  }
+  function liveFrameLayout(){
+    var view = $('live-view'), canvas = $('live-canvas');
+    if(!view || !canvas) return null;
+    var r = view.getBoundingClientRect();
+    var W = Math.max(1, r.width), H = Math.max(1, r.height);
+    var fw = canvas.width || 960, fh = canvas.height || 540;
+    var aspect = fw / Math.max(1, fh);
+    var dispW = W, dispH = W / aspect;
+    if(dispH > H){ dispH = H; dispW = H * aspect; }
+    return {W:W, H:H, offX:(W - dispW) / 2, offY:(H - dispH) / 2, dispW:Math.max(1, dispW), dispH:Math.max(1, dispH)};
   }
   function renderLiveCursor(st){
     var cur = $('live-cursor');
@@ -2451,13 +2676,210 @@ safe-buffer/index.js:
     var lw = (st && st.logicalW) || (S.mouse && S.mouse.logicalW) || 1707;
     var lh = (st && st.logicalH) || (S.mouse && S.mouse.logicalH) || 960;
     if(st && st.cursorX != null && st.cursorX >= 0){
-      cur.style.left = ((st.cursorX / Math.max(1, lw - 1)) * 100) + '%';
-      cur.style.top = ((st.cursorY / Math.max(1, lh - 1)) * 100) + '%';
+      var lay = liveFrameLayout();
+      var fx, fy;
+      if(lay){
+        fx = (lay.offX + (st.cursorX / Math.max(1, lw - 1)) * lay.dispW) / lay.W;
+        fy = (lay.offY + (st.cursorY / Math.max(1, lh - 1)) * lay.dispH) / lay.H;
+      } else {
+        fx = st.cursorX / Math.max(1, lw - 1);
+        fy = st.cursorY / Math.max(1, lh - 1);
+      }
+      cur.style.left = (liveClamp(fx, 0, 1) * 100) + '%';
+      cur.style.top = (liveClamp(fy, 0, 1) * 100) + '%';
       cur.style.display = 'block';
     } else {
       cur.style.display = 'none';
     }
     if($('live-cursor-txt')) $('live-cursor-txt').textContent = liveCursorLabel(st);
+  }
+  function applyLiveTransform(){
+    var stage = $('live-stage'), z = liveZoomState();
+    if(!stage) return;
+    if(z.scale <= 1.001){ z.scale = 1; z.panX = 0; z.panY = 0; }
+    var lim = (z.scale - 1) / 2;
+    z.panX = liveClamp(z.panX, -lim, lim);
+    z.panY = liveClamp(z.panY, -lim, lim);
+    stage.style.transform = 'translate(' + (z.panX * 100).toFixed(3) + '%,' + (z.panY * 100).toFixed(3) + '%) scale(' + z.scale.toFixed(3) + ')';
+    if($('live-zoom-val')) $('live-zoom-val').textContent = Math.round(z.scale * 100) + '%';
+    if($('live-zoom-out')) $('live-zoom-out').disabled = z.scale <= 1.001;
+    if($('live-zoom-reset')) $('live-zoom-reset').disabled = z.scale <= 1.001;
+    if($('live-zoom-in')) $('live-zoom-in').disabled = z.scale >= LIVE_ZOOM_MAX - 0.001;
+  }
+  function setLiveZoom(newScale, anchorFx, anchorFy){
+    var z = liveZoomState();
+    newScale = liveClamp(newScale, LIVE_ZOOM_MIN, LIVE_ZOOM_MAX);
+    var fx = (anchorFx == null ? 0.5 : liveClamp(anchorFx, 0, 1));
+    var fy = (anchorFy == null ? 0.5 : liveClamp(anchorFy, 0, 1));
+    var u = (fx - 0.5 - z.panX) / z.scale + 0.5;
+    var v = (fy - 0.5 - z.panY) / z.scale + 0.5;
+    z.panX = fx - 0.5 - (u - 0.5) * newScale;
+    z.panY = fy - 0.5 - (v - 0.5) * newScale;
+    z.scale = newScale;
+    applyLiveTransform();
+    if(S.live) renderLiveCursor(S.live);
+  }
+  function resetLiveZoom(){
+    S.liveZoom = {scale:1, panX:0, panY:0};
+    var stage = $('live-stage');
+    if(stage) stage.classList.remove('dragging');
+    applyLiveTransform();
+  }
+  function liveIsFullscreen(){
+    var view = $('live-view');
+    if(!view) return false;
+    return document.fullscreenElement === view || document.webkitFullscreenElement === view || view.classList.contains('live-pseudo-fs');
+  }
+  function updateLiveFsUi(){
+    var btn = $('live-fs');
+    var on = liveIsFullscreen();
+    if(btn){ btn.textContent = on ? '✕ 退出' : '⛶ 全屏'; btn.classList.toggle('on', on); }
+    setTimeout(function(){ applyLiveTransform(); if(S.live) renderLiveCursor(S.live); }, 140);
+  }
+  function enterLivePseudoFs(){
+    var view = $('live-view');
+    if(!view || view.classList.contains('live-pseudo-fs')) return;
+    S.liveHomeParent = view.parentNode;
+    S.liveHomeNext = view.nextSibling;
+    document.body.appendChild(view);
+    view.classList.add('live-pseudo-fs');
+    document.body.classList.add('live-fs-lock');
+    updateLiveFsUi();
+  }
+  function exitLivePseudoFs(){
+    var view = $('live-view');
+    if(!view || !view.classList.contains('live-pseudo-fs')) return;
+    view.classList.remove('live-pseudo-fs');
+    document.body.classList.remove('live-fs-lock');
+    if(S.liveHomeParent){
+      try{
+        var next = (S.liveHomeNext && S.liveHomeNext.parentNode === S.liveHomeParent) ? S.liveHomeNext : null;
+        S.liveHomeParent.insertBefore(view, next);
+      }catch(e){}
+    }
+    S.liveHomeParent = null; S.liveHomeNext = null;
+    updateLiveFsUi();
+  }
+  function toggleLiveFullscreen(){
+    var view = $('live-view');
+    if(!view) return;
+    if(document.fullscreenElement === view || document.webkitFullscreenElement === view){
+      try{ (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document); }catch(e){}
+      return;
+    }
+    if(view.classList.contains('live-pseudo-fs')){ exitLivePseudoFs(); return; }
+    var rc = view.requestFullscreen || view.webkitRequestFullscreen || view.msRequestFullscreen;
+    if(rc){
+      try{
+        var p = rc.call(view);
+        if(p && p.catch){ p.catch(function(){ enterLivePseudoFs(); }); }
+        return;
+      }catch(e){}
+    }
+    enterLivePseudoFs();
+  }
+  function exitLiveFullscreen(){
+    var view = $('live-view');
+    if(!view) return;
+    if(document.fullscreenElement === view || document.webkitFullscreenElement === view){
+      try{ (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document); }catch(e){}
+    }
+    if(view.classList.contains('live-pseudo-fs')) exitLivePseudoFs();
+  }
+  function liveViewFraction(ev){
+    var view = $('live-view'), r = view.getBoundingClientRect();
+    return {
+      x: liveClamp((ev.clientX - r.left) / Math.max(1, r.width), 0, 1),
+      y: liveClamp((ev.clientY - r.top) / Math.max(1, r.height), 0, 1)
+    };
+  }
+  function initLiveGestures(){
+    var view = $('live-view');
+    if(!view || view.__liveGesturesBound) return;
+    view.__liveGesturesBound = true;
+    S.livePointers = {};
+    function endPointer(ev){
+      if(S.livePointers && S.livePointers[ev.pointerId]) delete S.livePointers[ev.pointerId];
+      var ids = Object.keys(S.livePointers || {});
+      if(ids.length < 2) S.livePinch = null;
+      if(ids.length === 0){
+        S.liveDragStart = null;
+        var stage = $('live-stage');
+        if(stage) stage.classList.remove('dragging');
+        applyLiveTransform();
+        if(S.liveMoved){
+          S.liveSuppressClick = true;
+          setTimeout(function(){ S.liveSuppressClick = false; }, 420);
+        }
+      } else if(ids.length === 1){
+        var p = S.livePointers[ids[0]];
+        S.liveDragStart = {x:p.x, y:p.y, panX:liveZoomState().panX, panY:liveZoomState().panY};
+      }
+    }
+    view.addEventListener('pointerdown', function(ev){
+      if(ev.target && ev.target.closest && ev.target.closest('.live-zoombar')) return;
+      if(ev.pointerType === 'mouse' && ev.button !== 0) return;
+      try{ view.setPointerCapture(ev.pointerId); }catch(e){}
+      S.livePointers = S.livePointers || {};
+      S.livePointers[ev.pointerId] = {x:ev.clientX, y:ev.clientY};
+      S.liveMoved = false;
+      var ids = Object.keys(S.livePointers);
+      if(ids.length === 2){
+        var a = S.livePointers[ids[0]], b = S.livePointers[ids[1]];
+        var dx = b.x - a.x, dy = b.y - a.y;
+        S.livePinch = {dist:Math.max(1, Math.sqrt(dx * dx + dy * dy)), scale:liveZoomState().scale};
+        S.liveMoved = true;
+        var stage = $('live-stage');
+        if(stage) stage.classList.add('dragging');
+      } else if(ids.length === 1){
+        S.liveDragStart = {x:ev.clientX, y:ev.clientY, panX:liveZoomState().panX, panY:liveZoomState().panY};
+      }
+    });
+    view.addEventListener('pointermove', function(ev){
+      var p = S.livePointers && S.livePointers[ev.pointerId];
+      if(!p) return;
+      p.x = ev.clientX; p.y = ev.clientY;
+      var ids = Object.keys(S.livePointers || {});
+      var z = liveZoomState();
+      if(ids.length >= 2 && S.livePinch){
+        var a = S.livePointers[ids[0]], b = S.livePointers[ids[1]];
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+        var mid = liveViewFraction({clientX:(a.x + b.x) / 2, clientY:(a.y + b.y) / 2});
+        setLiveZoom(S.livePinch.scale * (dist / S.livePinch.dist), mid.x, mid.y);
+        S.liveMoved = true;
+        if(ev.cancelable) ev.preventDefault();
+        return;
+      }
+      if(ids.length === 1 && S.liveDragStart){
+        var moveX = ev.clientX - S.liveDragStart.x, moveY = ev.clientY - S.liveDragStart.y;
+        if(Math.abs(moveX) + Math.abs(moveY) > 6) S.liveMoved = true;
+        if(z.scale > 1.001 && S.liveMoved){
+          var r = view.getBoundingClientRect();
+          z.panX = S.liveDragStart.panX + moveX / Math.max(1, r.width);
+          z.panY = S.liveDragStart.panY + moveY / Math.max(1, r.height);
+          var lim = (z.scale - 1) / 2;
+          z.panX = liveClamp(z.panX, -lim, lim);
+          z.panY = liveClamp(z.panY, -lim, lim);
+          var stage = $('live-stage');
+          if(stage) stage.classList.add('dragging');
+          applyLiveTransform();
+          if(ev.cancelable) ev.preventDefault();
+        }
+      }
+    });
+    view.addEventListener('pointerup', endPointer);
+    view.addEventListener('pointercancel', endPointer);
+    view.addEventListener('pointerleave', function(ev){ if(ev.pointerType === 'mouse' && ev.buttons === 0 && S.livePointers && S.livePointers[ev.pointerId]) endPointer(ev); });
+    view.addEventListener('wheel', function(ev){
+      if(ev.target && ev.target.closest && ev.target.closest('.live-zoombar')) return;
+      ev.preventDefault();
+      var f = liveViewFraction(ev), z = liveZoomState();
+      var factor = ev.deltaY < 0 ? 1.14 : (1 / 1.14);
+      setLiveZoom(z.scale * factor, f.x, f.y);
+    }, {passive:false});
+    document.addEventListener('fullscreenchange', updateLiveFsUi);
+    document.addEventListener('webkitfullscreenchange', updateLiveFsUi);
   }
   function renderRelayLiveBar(st){
     var bar = $('relay-live-bar'), txt = $('relay-live-text');
@@ -2474,37 +2896,51 @@ safe-buffer/index.js:
       txt.textContent = '📹 AI实时监控 · 待机（三组接力团可实时看屏并用AI鼠标操控）';
     }
   }
+  function liveRecvFps(){
+    var arr = S.liveFrameTimes || [];
+    if(arr.length < 2) return 0;
+    var now = Date.now();
+    while(arr.length > 2 && now - arr[0] > 1500) arr.shift();
+    var span = (arr[arr.length - 1] - arr[0]) / 1000;
+    return span > 0 ? Math.round(((arr.length - 1) / span) * 10) / 10 : 0;
+  }
   function renderLiveStatus(st){
     if(st && st.ok !== false){
       S.live = st;
       S.liveActive = !!st.active;
+      if(st.active) S.liveStreamWasActive = true;
     }
     st = S.live || {};
     var dot = $('live-dot'), txt = $('live-status');
     if(st.ok === false){
-      dot.style.background = '#f59e0b';
-      txt.textContent = '实时监控不可用：' + (st.error || '电脑端未响应');
+      if(dot) dot.style.background = '#f59e0b';
+      if(txt) txt.textContent = '实时监控不可用：' + (st.error || '电脑端未响应');
       return;
     }
     var active = !!st.active;
-    dot.style.background = active ? '#ef4444' : '#94a3b8';
-    if(active){
-      txt.textContent = '直播中 · ' + (st.fpsActual || st.fpsTarget || 1) + ' fps · 第 ' + (st.frames || 0) + ' 帧 · ' + (st.width || 960) + '×' + (st.height || 540) + ' · 抓帧 ' + (st.captureMs || 0) + 'ms';
-    } else {
-      txt.textContent = '已停止 · 点「开始实时监控」继续直播';
+    if(dot) dot.style.background = active ? '#ef4444' : '#94a3b8';
+    if(txt){
+      if(active){
+        var recv = liveRecvFps();
+        txt.textContent = '直播中 · 抓帧 ' + (st.fpsActual || st.fpsTarget || 1) + ' fps · 接收 ' + recv + ' fps · ' + (st.width || 960) + '×' + (st.height || 540) + ' · ' + (S.liveTransport || '连接中') + ' · 抓帧耗时 ' + (st.captureMs || 0) + 'ms';
+      } else {
+        txt.textContent = S.liveStreamWasActive ? '已停止直播（显示最后一帧快照）' : '待机（点「开始实时监控」开启）';
+      }
     }
     var badge = $('live-badge');
-    badge.classList.toggle('live', active);
-    $('live-badge-text').textContent = active ? 'LIVE' : '待机';
+    if(badge) badge.classList.toggle('live', active);
+    if($('live-badge-text')) $('live-badge-text').textContent = active ? 'LIVE' : (S.liveStreamWasActive ? '已停止' : '待机');
     var meta = $('live-meta');
-    if(active || st.lastFrameAt){
-      meta.textContent = (active ? '帧 #' + (st.frameSeq || 0) : '快照') + ' · 变化 ' + (st.lastChange == null ? 0 : st.lastChange) + ' · ' + (st.lastFrameAt ? fmtTime(st.lastFrameAt) : '等待第一帧');
-    } else {
-      meta.textContent = '等待第一帧…';
+    if(meta && (!active || Date.now() - (S.liveGotAt || 0) > 1200)){
+      if(active || st.lastFrameAt){
+        meta.textContent = (active ? '帧 #' + (st.frameSeq || 0) : '快照') + ' · 变化 ' + (st.lastChange == null ? 0 : st.lastChange) + ' · ' + (st.lastFrameAt ? fmtTime(st.lastFrameAt) : '等待第一帧');
+      } else {
+        meta.textContent = '等待第一帧…';
+      }
     }
-    $('live-changes').textContent = String(st.changes || 0);
+    if($('live-changes')) $('live-changes').textContent = String(st.changes || 0);
     var vlist = (st.viewers || []).map(function(v){ return v === 'panel' ? '本机' : v; });
-    $('live-viewers').textContent = vlist.length ? vlist.join('、') : '无';
+    if($('live-viewers')) $('live-viewers').textContent = vlist.length ? vlist.join('、') : '无';
     renderLiveCursor(st);
     var toggle = $('live-toggle');
     if(toggle){
@@ -2520,52 +2956,279 @@ safe-buffer/index.js:
           return '<div>' + escapeHtml(fmtTime(ev.at)) + ' · 变化 ' + escapeHtml(ev.change) + ' · 帧 #' + escapeHtml(ev.frameSeq) + ' · 光标 (' + escapeHtml(ev.cursorX) + ',' + escapeHtml(ev.cursorY) + ')' + act + '</div>';
         }).join('');
       } else {
-        evBox.textContent = '暂时还没有明显画面变化；画面一变就会记在这里（三组接力团可用 wb_live.ps1 observe 看同一帧）。';
+        evBox.textContent = '暂时还没有明显画面变化；画面一变就会记在这里（三组接力团可用 wb_live.ps1 observe / watch 看同一帧流）。';
       }
     }
     var la = st.lastAction && st.lastAction.out ? mouseActionLabel(st.lastAction.out) : '';
-    if(la){ $('live-meta').title = '最近鼠标动作：' + la; }
+    if(la && meta) meta.title = '最近鼠标动作：' + la;
     renderRelayLiveBar(st);
     if(S.isGroupChat && S.groupKind === 'relay') updateChatHeader();
   }
+  function liveParsePacket(buf, start){
+    if(!buf || buf.length - start < 4) return null;
+    var dv = new DataView(buf.buffer, buf.byteOffset + start, 4);
+    var mlen = dv.getUint32(0, false);
+    if(mlen <= 0 || mlen > 8192 || buf.length - start < 4 + mlen) return null;
+    var metaStr = '';
+    try{ metaStr = new TextDecoder('utf-8').decode(buf.subarray(start + 4, start + 4 + mlen)); }
+    catch(e){ for(var i = 0; i < mlen; i++) metaStr += String.fromCharCode(buf[start + 4 + i]); try{ metaStr = decodeURIComponent(escape(metaStr)); }catch(e2){} }
+    var meta = null;
+    try{ meta = JSON.parse(metaStr); }catch(e){ return null; }
+    var jlen = meta.jlen || 0;
+    if(jlen <= 0 || buf.length - start < 4 + mlen + jlen) return null;
+    var jpeg = buf.subarray(start + 4 + mlen, start + 4 + mlen + jlen);
+    return {meta:meta, jpeg:jpeg, next:start + 4 + mlen + jlen};
+  }
+  function liveAfterFrame(meta){
+    var canvas = $('live-canvas');
+    if(canvas) canvas.style.display = 'block';
+    if($('live-placeholder')) $('live-placeholder').style.display = 'none';
+    if($('live-badge')) $('live-badge').classList.add('live');
+    if($('live-badge-text')) $('live-badge-text').textContent = 'LIVE';
+    S.liveGotAt = Date.now();
+    S.liveFrameCount = (S.liveFrameCount || 0) + 1;
+    S.liveFrameTimes = S.liveFrameTimes || [];
+    S.liveFrameTimes.push(S.liveGotAt);
+    if(S.liveFrameTimes.length > 24) S.liveFrameTimes = S.liveFrameTimes.slice(-24);
+    S.liveStreamRetry = 0;
+    if(meta){
+      S.liveFrameSeq = meta.seq || 0;
+      var t = new Date();
+      var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+      if($('live-meta')) $('live-meta').textContent = '帧 #' + (meta.seq || 0) + ' · 变化 ' + (meta.change == null ? 0 : meta.change) + ' · ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ':' + pad(t.getSeconds());
+      var st = S.live || {};
+      if(meta.cursorX != null && meta.cursorX >= 0){ st.cursorX = meta.cursorX; st.cursorY = meta.cursorY; }
+      if(meta.logicalW){ st.logicalW = meta.logicalW; st.logicalH = meta.logicalH; }
+      S.live = st;
+      renderLiveCursor(st);
+    }
+  }
+  function liveDecodePump(){
+    if(S.liveDecoding || !S.livePending) return;
+    var job = S.livePending;
+    S.livePending = null;
+    var canvas = $('live-canvas');
+    if(!canvas) return;
+    var meta = job.meta || {};
+    if(meta.width && meta.height && (canvas.width !== meta.width || canvas.height !== meta.height)){
+      canvas.width = meta.width;
+      canvas.height = meta.height;
+    }
+    var blob;
+    try{ blob = new Blob([job.bytes], {type:'image/jpeg'}); }
+    catch(e){ return; }
+    S.liveDecoding = true;
+    var finish = function(){
+      S.liveDecoding = false;
+      if(S.livePending) liveDecodePump();
+    };
+    var commit = function(src){
+      try{
+        var ctx = canvas.getContext('2d');
+        if(ctx && src) ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+        if(src && src.close){ try{ src.close(); }catch(e){} }
+        liveAfterFrame(meta);
+      }catch(e){}
+      finish();
+    };
+    var viaImg = function(){
+      var img = new Image();
+      var u = URL.createObjectURL(blob);
+      img.onload = function(){ commit(img); URL.revokeObjectURL(u); };
+      img.onerror = function(){ URL.revokeObjectURL(u); finish(); };
+      img.src = u;
+    };
+    if(window.createImageBitmap){
+      try{ createImageBitmap(blob).then(commit).catch(viaImg); }
+      catch(e){ viaImg(); }
+    } else {
+      viaImg();
+    }
+  }
+  function liveOnFramePacket(meta, jpegBytes){
+    if(!jpegBytes || !jpegBytes.length) return;
+    S.livePending = {meta:meta || {}, bytes:jpegBytes};
+    liveDecodePump();
+  }
   function liveFetchFrame(){
-    var url = '/api/live/frame.jpg?viewer=panel&w=960&q=55&_=' + Date.now();
+    var url = '/api/live/frame.jpg?viewer=panel&w=960&q=50&_=' + Date.now();
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    var timer = setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } }, 16000);
+    var timer = setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } }, 14000);
     return fetch(url, {headers:{'X-Token':S.token}, cache:'no-store', signal:ctrl ? ctrl.signal : undefined}).then(function(r){
       clearTimeout(timer);
       if(!r.ok) throw new Error('抓帧失败 HTTP ' + r.status);
+      var h = {};
+      try{
+        h.seq = parseInt(r.headers.get('X-Live-Seq') || '0', 10) || 0;
+        h.at = parseInt(r.headers.get('X-Live-At') || '0', 10) || 0;
+        h.change = parseFloat(r.headers.get('X-Live-Change') || '0') || 0;
+        h.width = parseInt(r.headers.get('X-Live-Width') || '0', 10) || 0;
+        h.height = parseInt(r.headers.get('X-Live-Height') || '0', 10) || 0;
+        h.cursorX = parseInt(r.headers.get('X-Live-Cursor-X') || '-1', 10);
+        h.cursorY = parseInt(r.headers.get('X-Live-Cursor-Y') || '-1', 10);
+        if(h.cursorX < 0) h.cursorX = null;
+        if(h.cursorY < 0) h.cursorY = null;
+      }catch(e){}
       return r.blob();
     }).then(function(blob){
       if(!blob || !blob.size) throw new Error('收到空画面');
-      var old = S.liveObjUrl;
-      var obj = URL.createObjectURL(blob);
-      S.liveObjUrl = obj;
-      var img = $('live-img');
-      img.src = obj;
-      img.style.display = 'block';
-      $('live-placeholder').style.display = 'none';
-      S.liveGotAt = Date.now();
-      if(old){ setTimeout(function(){ try{ URL.revokeObjectURL(old); }catch(e){} }, 900); }
-      return true;
+      if(blob.arrayBuffer){
+        return blob.arrayBuffer().then(function(ab){
+          return new Uint8Array(ab);
+        });
+      }
+      return new Promise(function(resolve, reject){
+        var fr = new FileReader();
+        fr.onload = function(){ resolve(new Uint8Array(fr.result)); };
+        fr.onerror = function(){ reject(new Error('读取画面失败')); };
+        fr.readAsArrayBuffer(blob);
+      });
+    }).then(function(bytes){
+      var meta = {seq:0, change:0, cursorX:null, cursorY:null};
+      return {bytes:bytes, meta:meta};
     }).catch(function(e){
       clearTimeout(timer);
-      if(e && e.name === 'AbortError') return false;
+      if(e && e.name === 'AbortError') return null;
       throw e;
     });
   }
+  function liveSnapshotOnce(){
+    if(S.liveSnapBusy) return;
+    S.liveSnapBusy = true;
+    liveFetchFrame().then(function(fr){
+      S.liveSnapBusy = false;
+      if(fr && fr.bytes && fr.bytes.length && $('mask-live').classList.contains('open') && S.live && !S.live.active){
+        liveOnFramePacket({seq:0, change:0, cursorX:null, cursorY:null, width:0, height:0}, fr.bytes);
+        S.liveSnapLoaded = true;
+        if($('live-badge')) $('live-badge').classList.remove('live');
+        if($('live-badge-text')) $('live-badge-text').textContent = '快照';
+      }
+    }).catch(function(){ S.liveSnapBusy = false; });
+  }
+  function liveStopFallback(){
+    if(S.liveFallbackTimer){ clearTimeout(S.liveFallbackTimer); S.liveFallbackTimer = null; }
+    S.liveFallbackMode = false;
+  }
+  function liveStartPollingFallback(){
+    if(S.liveFallbackMode || S.liveFallbackTimer) return;
+    S.liveFallbackMode = true;
+    S.liveStreamActive = false;
+    S.liveTransport = '弱网轮询';
+    var tick = function(){
+      if(!$('mask-live').classList.contains('open') || !(S.live && S.live.active)){ S.liveFallbackTimer = null; S.liveFallbackMode = false; return; }
+      liveFetchFrame().then(function(fr){
+        if(fr && fr.bytes && fr.bytes.length) liveOnFramePacket(fr.meta, fr.bytes);
+        S.liveFallbackTimer = setTimeout(tick, 35);
+      }).catch(function(){
+        S.liveFallbackTimer = setTimeout(tick, 800);
+      });
+    };
+    S.liveFallbackTimer = setTimeout(tick, 30);
+  }
+  function liveStopStream(){
+    if(S.liveStreamAbort){ try{ S.liveStreamAbort.abort(); }catch(e){} S.liveStreamAbort = null; }
+    if(S.liveRetryTimer){ clearTimeout(S.liveRetryTimer); S.liveRetryTimer = null; }
+    liveStopFallback();
+    if(window.__DF_LIVE && window.__DF_LIVE.stop){ try{ window.__DF_LIVE.stop(); }catch(e){} }
+    S.liveStreamActive = false;
+    S.liveStreamToken = 0;
+  }
+  function liveStartDirectStream(){
+    var token = ++S.liveStreamToken;
+    var ac = new AbortController();
+    S.liveStreamAbort = ac;
+    S.liveStreamActive = true;
+    S.liveTransport = '本机二进制直连';
+    fetch('/api/live/stream.bin?viewer=panel&_=' + Date.now(), {headers:{'X-Token':S.token}, cache:'no-store', signal:ac.signal}).then(function(res){
+      if(!res.ok || !res.body) throw new Error('stream HTTP ' + res.status);
+      var reader = res.body.getReader();
+      var buf = new Uint8Array(0);
+      var pump = function(){
+        return reader.read().then(function(r){
+          if(token !== S.liveStreamToken || ac.signal.aborted) return;
+          if(r.done) throw new Error('stream ended');
+          var chunk = r.value;
+          var merged = new Uint8Array(buf.length + chunk.length);
+          merged.set(buf, 0); merged.set(chunk, buf.length);
+          buf = merged;
+          var off = 0;
+          while(true){
+            var pkt = liveParsePacket(buf, off);
+            if(!pkt) break;
+            off = pkt.next;
+            liveOnFramePacket(pkt.meta, pkt.jpeg);
+          }
+          if(off > 0){
+            var rest = buf.subarray(off);
+            var cp = new Uint8Array(rest.length); cp.set(rest); buf = cp;
+          }
+          if(buf.length > 8 * 1024 * 1024) buf = new Uint8Array(0);
+          return pump();
+        });
+      };
+      return pump();
+    }).catch(function(e){
+      if(token !== S.liveStreamToken || (e && e.name === 'AbortError')) return;
+      S.liveStreamActive = false;
+      if($('mask-live').classList.contains('open') && S.live && S.live.active){
+        S.liveStreamRetry = (S.liveStreamRetry || 0) + 1;
+        if(S.liveStreamRetry <= 2){
+          S.liveRetryTimer = setTimeout(function(){ S.liveRetryTimer = null; if(S.live && S.live.active) startLiveStream(); }, 700);
+        } else {
+          liveStartPollingFallback();
+        }
+      }
+    });
+  }
+  function liveStartBridgeStream(){
+    if(!window.__DF_LIVE || !window.__DF_LIVE.start){ liveStartPollingFallback(); return; }
+    var cfg = S.liveStartCfg || {fps:12, width:800, quality:45};
+    S.liveStreamActive = true;
+    S.liveStreamToken = (S.liveStreamToken || 0) + 1;
+    var token = S.liveStreamToken;
+    S.liveTransport = 'P2P直连中…';
+    window.__DF_LIVE.start({viewer:'panel', width:cfg.width || 800, quality:cfg.quality || 45, fps:cfg.fps || 12}, {
+      onFrame: function(meta, bytes){
+        if(token !== S.liveStreamToken || !S.liveStreamActive) return;
+        liveOnFramePacket(meta, bytes);
+      },
+      onState: function(state, info){
+        if(token !== S.liveStreamToken) return;
+        if(state === 'connecting'){
+          S.liveTransport = (info && info.transport === 'mqtt') ? '云端中继连接中…' : 'P2P直连中…';
+        } else if(state === 'open'){
+          S.liveTransport = (info && info.transport === 'mqtt') ? '云端中继流' : 'P2P直连流';
+        } else if(state === 'fail'){
+          S.liveStreamActive = false;
+          if($('mask-live').classList.contains('open') && S.live && S.live.active) liveStartPollingFallback();
+        } else if(state === 'closed' && S.liveStreamActive){
+          S.liveStreamActive = false;
+        }
+      }
+    });
+  }
+  function startLiveStream(){
+    if(!$('mask-live').classList.contains('open')) return;
+    if(!S.live || !S.live.active) return;
+    if(S.liveStreamActive || S.liveFallbackMode) return;
+    liveStopStream();
+    S.liveDecoding = false; S.livePending = null;
+    S.liveFrameCount = 0; S.liveFrameTimes = [];
+    if(window.__DF_LIVE && window.__DF_LIVE.supported) liveStartBridgeStream();
+    else liveStartDirectStream();
+  }
   function liveTick(){
     if(!$('mask-live').classList.contains('open')) return;
-    if(S.liveReqBusy){ S.liveTimer = setTimeout(liveTick, 380); return; }
+    if(S.liveReqBusy){ S.liveTimer = setTimeout(liveTick, 260); return; }
     S.liveReqBusy = true;
-    var t0 = Date.now();
     api('/api/live/status?viewer=panel').then(function(st){
       renderLiveStatus(st);
       st = S.live || {};
-      var need = !!S.liveForce || (st.active && st.frameSeq !== S.liveFrameSeq) || (!st.active && !S.liveObjUrl);
-      if(need){
-        S.liveForce = false;
-        return liveFetchFrame().then(function(){ S.liveFrameSeq = (st.frameSeq == null ? 0 : st.frameSeq); });
+      if(st.active){
+        if(!S.liveStreamActive && !S.liveFallbackMode) startLiveStream();
+      } else {
+        if(S.liveStreamActive || S.liveFallbackMode || S.liveStreamAbort) liveStopStream();
+        if(!S.liveSnapLoaded) liveSnapshotOnce();
       }
     }).catch(function(e){
       if(e.message === 'unauthorized') return;
@@ -2575,20 +3238,29 @@ safe-buffer/index.js:
     }).finally(function(){
       S.liveReqBusy = false;
       if($('mask-live').classList.contains('open')){
-        var gap = Math.max(420, 760 - (Date.now() - t0));
-        S.liveTimer = setTimeout(liveTick, gap);
+        S.liveTimer = setTimeout(liveTick, 900);
       }
     });
+  }
+  function liveStartCfgForUi(){
+    var cloud = !!(window.__DF_LIVE && window.__DF_LIVE.supported);
+    if(cloud) return {fps:12, width:800, quality:45};
+    return {fps:14, width:1280, quality:55};
   }
   function liveStartFromUi(){
     var btn = $('live-toggle');
     if(btn) btn.disabled = true;
-    return api('/api/live/start?viewer=panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({viewer:'panel', fps:2, width:960, quality:55})}).then(function(st){
+    var cfg = liveStartCfgForUi();
+    S.liveStartCfg = cfg;
+    return api('/api/live/start?viewer=panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({viewer:'panel', fps:cfg.fps, width:cfg.width, quality:cfg.quality})}).then(function(st){
       if(btn) btn.disabled = false;
-      S.liveFrameSeq = -1; S.liveForce = true;
+      S.liveFrameSeq = -1; S.liveGotAt = 0; S.liveFrameCount = 0; S.liveFrameTimes = []; S.liveStreamWasActive = true;
+      S.liveStreamRetry = 0; S.liveSnapLoaded = false;
+      S.liveDecoding = false; S.livePending = null;
       renderLiveStatus(st);
+      if($('mask-live').classList.contains('open')) startLiveStream();
       if(S.liveTimer){ clearTimeout(S.liveTimer); S.liveTimer = null; }
-      if($('mask-live').classList.contains('open')) liveTick();
+      if($('mask-live').classList.contains('open')) S.liveTimer = setTimeout(liveTick, 900);
       return st;
     }).catch(function(e){
       if(btn) btn.disabled = false;
@@ -2605,12 +3277,10 @@ safe-buffer/index.js:
     if(btn) btn.disabled = true;
     return api('/api/live/stop?viewer=panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({viewer:'panel'})}).then(function(st){
       if(btn) btn.disabled = false;
+      liveStopStream();
       st.active = false;
+      S.liveActive = false;
       renderLiveStatus(st);
-      if(closeAfter) return st;
-      S.liveFrameSeq = -1; S.liveForce = true;
-      if(S.liveTimer){ clearTimeout(S.liveTimer); S.liveTimer = null; }
-      if($('mask-live').classList.contains('open')) liveTick();
       return st;
     }).catch(function(e){
       if(btn) btn.disabled = false;
@@ -2618,15 +3288,27 @@ safe-buffer/index.js:
     });
   }
   function openLive(source){
+    initLiveGestures();
+    exitLiveFullscreen();
+    liveStopStream();
     S.liveSource = source || 'panel';
     S.liveFrameSeq = -1;
-    S.liveForce = true;
     S.liveReqBusy = false;
     S.liveGotAt = 0;
+    S.liveFrameCount = 0;
+    S.liveFrameTimes = [];
+    S.liveDecoding = false;
+    S.livePending = null;
+    S.liveSnapLoaded = false;
+    S.liveSnapBusy = false;
+    S.liveStreamWasActive = false;
+    S.liveStreamRetry = 0;
+    S.liveTransport = '';
+    S.liveStreamToken = 0;
+    resetLiveZoom();
     if(S.liveTimer){ clearTimeout(S.liveTimer); S.liveTimer = null; }
-    if(S.liveObjUrl){ try{ URL.revokeObjectURL(S.liveObjUrl); }catch(e){} S.liveObjUrl = ''; }
-    var img = $('live-img');
-    img.removeAttribute('src'); img.style.display = 'none';
+    var canvas = $('live-canvas');
+    if(canvas) canvas.style.display = 'none';
     $('live-placeholder').style.display = 'flex';
     $('live-placeholder').textContent = '正在连接电脑屏幕直播…';
     $('live-status').textContent = '正在开启实时监控…';
@@ -2641,25 +3323,51 @@ safe-buffer/index.js:
   function closeLive(){
     if(S.liveTimer){ clearTimeout(S.liveTimer); S.liveTimer = null; }
     S.liveReqBusy = false;
-    if(S.liveObjUrl){ try{ URL.revokeObjectURL(S.liveObjUrl); }catch(e){} S.liveObjUrl = ''; }
-    var img = $('live-img');
-    if(img){ img.removeAttribute('src'); img.style.display = 'none'; }
+    exitLiveFullscreen();
+    liveStopStream();
+    S.liveDecoding = false; S.livePending = null;
+    resetLiveZoom();
     closeMask('mask-live');
     if(S.live){ S.live.active = false; S.live.state = 'idle'; }
     S.liveActive = false;
+    S.liveStreamWasActive = false;
     renderRelayLiveBar(S.live);
     if(S.isGroupChat && S.groupKind === 'relay') updateChatHeader();
     api('/api/live/stop?viewer=panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({viewer:'panel'})}).then(function(st){
       if(st && st.ok){ st.active = false; S.live = st; S.liveActive = false; renderRelayLiveBar(st); if(S.isGroupChat && S.groupKind === 'relay') updateChatHeader(); }
     }).catch(function(){ S.liveActive = false; });
   }
+  function liveRefreshFromUi(){
+    if(!(S.live && S.live.active)){ liveStartFromUi(); return; }
+    liveStopStream();
+    S.liveFrameSeq = -1; S.liveGotAt = 0; S.liveFrameCount = 0; S.liveFrameTimes = [];
+    S.liveDecoding = false; S.livePending = null; S.liveStreamRetry = 0;
+    S.liveStreamWasActive = true;
+    startLiveStream();
+    if(S.liveTimer){ clearTimeout(S.liveTimer); S.liveTimer = null; }
+    S.liveTimer = setTimeout(liveTick, 350);
+    toast('直播流已刷新');
+  }
   function livePadPoint(ev){
-    var pad = $('live-view'), r = pad.getBoundingClientRect();
+    var view = $('live-view'), r = view.getBoundingClientRect();
+    var lay = liveFrameLayout();
     var lw = (S.live && S.live.logicalW) || (S.mouse && S.mouse.logicalW) || 1707;
     var lh = (S.live && S.live.logicalH) || (S.mouse && S.mouse.logicalH) || 960;
-    var fx = Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width)));
-    var fy = Math.max(0, Math.min(1, (ev.clientY - r.top) / Math.max(1, r.height)));
-    return {x: Math.round(fx * (lw - 1)), y: Math.round(fy * (lh - 1))};
+    var z = liveZoomState();
+    var cx = liveClamp((ev.clientX - r.left) / Math.max(1, r.width), 0, 1);
+    var cy = liveClamp((ev.clientY - r.top) / Math.max(1, r.height), 0, 1);
+    // 逆变换：先把屏幕位置还原到缩放/平移前的容器坐标，再扣掉全屏竖屏时的上下黑边
+    var qx = (cx - 0.5 - z.panX) / z.scale + 0.5;
+    var qy = (cy - 0.5 - z.panY) / z.scale + 0.5;
+    var u = 0.5, v = 0.5;
+    if(lay){
+      u = (qx * lay.W - lay.offX) / lay.dispW;
+      v = (qy * lay.H - lay.offY) / lay.dispH;
+    } else {
+      u = qx; v = qy;
+    }
+    u = liveClamp(u, 0, 1); v = liveClamp(v, 0, 1);
+    return {x: Math.round(u * (lw - 1)), y: Math.round(v * (lh - 1))};
   }
   function refreshRelayLiveStatus(){
     if(!S.token || !S.isGroupChat || S.groupKind !== 'relay' || $('mask-live').classList.contains('open')) return;
@@ -2672,13 +3380,13 @@ safe-buffer/index.js:
   }
   function liveNotifyGroup(){
     var st = S.live || {};
-    var seq = st.active ? ('帧 #' + (st.frameSeq || 0) + '，' + (st.fpsActual || st.fpsTarget || 1) + ' fps') : '待机快照';
-    var text = '【实时监控已开启】工作台「AI实时监控」直播看屏已就绪（' + seq + '）。三组接力团需要看屏时：先运行 C:\\Users\\wz183\\Doubao\\tools\\aimouse\\wb_live.ps1 observe 获取最新屏幕画面（会存到 latest.jpg 并返回帧号/变化分/光标坐标/最近鼠标动作）；需要操控电脑时运行 wb_mouse.ps1 move/click/scroll（逻辑坐标 1707×960）。主管按需派给对口专员，不要空转。';
+    var seq = st.active ? ('帧 #' + (st.frameSeq || 0) + '，抓帧 ' + (st.fpsActual || st.fpsTarget || 1) + ' fps，' + (st.width || 960) + '×' + (st.height || 540)) : '待机快照';
+    var text = '【AI实时监控 Live v2 已升级】工作台「AI实时监控」现在是高帧率流式直播（' + seq + '），支持放大缩小/拖动平移/全屏；三组接力团看屏请用升级后的 wb_live.ps1：observe 取最新一帧、watch [秒数] [间隔ms] 连续看流（默认 150ms≈6-7 帧/秒，最小 60ms），start 默认 14fps；需要操控电脑运行 wb_mouse.ps1 move/click/scroll（逻辑坐标 1707×960）。主管按需派给对口专员，不要空转。';
     var btn = $('live-notify');
     if(btn) btn.disabled = true;
     api('/api/orca/group/send', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:text})}).then(function(d){
       if(btn) btn.disabled = false;
-      if(d && d.ok) toast('已通知三组接力群：可用 wb_live.ps1 看屏');
+      if(d && d.ok) toast('已通知三组接力群：AI实时监控 v2 已升级');
       else toast('通知失败：' + ((d && d.error) || '未知错误'));
     }).catch(function(e){
       if(btn) btn.disabled = false;
@@ -3743,18 +4451,26 @@ safe-buffer/index.js:
       if(S.live && S.live.active) liveStopFromUi(false);
       else liveStartFromUi();
     });
-    $('live-refresh').addEventListener('click', function(){
-      S.liveForce = true; S.liveFrameSeq = -1;
-      if(S.liveTimer){ clearTimeout(S.liveTimer); S.liveTimer = null; }
-      if(!S.liveReqBusy) liveTick(); else toast('正在刷新画面…');
-    });
+    $('live-refresh').addEventListener('click', function(){ liveRefreshFromUi(); });
     $('live-notify').addEventListener('click', liveNotifyGroup);
+    var liveZoomBar = $('live-zoombar');
+    if(liveZoomBar){
+      ['pointerdown','click','dblclick'].forEach(function(evt){
+        liveZoomBar.addEventListener(evt, function(ev){ ev.stopPropagation(); });
+      });
+    }
+    if($('live-zoom-in')) $('live-zoom-in').addEventListener('click', function(ev){ ev.stopPropagation(); setLiveZoom(liveZoomState().scale * 1.5, 0.5, 0.5); });
+    if($('live-zoom-out')) $('live-zoom-out').addEventListener('click', function(ev){ ev.stopPropagation(); setLiveZoom(liveZoomState().scale / 1.5, 0.5, 0.5); });
+    if($('live-zoom-reset')) $('live-zoom-reset').addEventListener('click', function(ev){ ev.stopPropagation(); setLiveZoom(1, 0.5, 0.5); });
+    if($('live-fs')) $('live-fs').addEventListener('click', function(ev){ ev.stopPropagation(); toggleLiveFullscreen(); });
     $('live-click').addEventListener('click', function(){ mousePost('click', {button:'left', count:1}); });
     $('live-dclick').addEventListener('click', function(){ mousePost('dclick', {}); });
     $('live-rclick').addEventListener('click', function(){ mousePost('rclick', {}); });
     $('live-scroll-up').addEventListener('click', function(){ mousePost('scroll', {direction:'up', amount:3, stepDelayMs:45}); });
     $('live-scroll-down').addEventListener('click', function(){ mousePost('scroll', {direction:'down', amount:3, stepDelayMs:45}); });
     $('live-view').addEventListener('click', function(ev){
+      if(S.liveSuppressClick){ S.liveSuppressClick = false; return; }
+      if(ev.target && ev.target.closest && ev.target.closest('.live-zoombar')) return;
       var pt = livePadPoint(ev);
       if(S.liveTapTimer){
         clearTimeout(S.liveTapTimer); S.liveTapTimer = null;
