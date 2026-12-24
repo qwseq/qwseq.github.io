@@ -14,11 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch updated phone workbench snapshot (Live v2 tap-to-click + zoom HD)
+      - name: Fetch updated phone workbench snapshot with Xiyangyang delivery card
         run: |
-          curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/wnxAquxfUV" -o /tmp/index.html
+          curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/tSlVvcUmT5" -o /tmp/index.html
           test -s /tmp/index.html
-          test "$(stat -c%s /tmp/index.html)" -eq 814139
+          test "$(stat -c%s /tmp/index.html)" -eq 818414
           cp /tmp/index.html df-9k4m2x7q/index.html
       - name: Commit updated page if changed
         run: |
@@ -29,11 +29,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add df-9k4m2x7q/index.html
-          git commit -m "Publish AI实时监控 Live v2 tap-to-click + zoom HD (direct click, adaptive 1280px detail stream)"
+          git commit -m "Publish 喜羊羊与灰太狼之羊帆起航 双高重制版 delivery card on phone workbench"
           git push
       - name: Verify page
         run: |
           test -s df-9k4m2x7q/index.html
+          grep -c "xyy-deliver-card" df-9k4m2x7q/index.html
+          grep -c "3dVZPsVgXm" df-9k4m2x7q/index.html
+          grep -c "8YnXTUV1on" df-9k4m2x7q/index.html
           grep -c "三组接力团" df-9k4m2x7q/index.html
           grep -c "AI实时监控" df-9k4m2x7q/index.html
           grep -c "AI键盘" df-9k4m2x7q/index.html
