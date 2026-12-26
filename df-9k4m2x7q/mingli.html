@@ -10,11 +10,12 @@
   html, body { margin:0; height:100%; background:var(--bg); color:var(--txt); font-family: "PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
   body { display:flex; flex-direction:column; }
   header { padding:12px 14px 8px; background:linear-gradient(135deg,#0f766e,#1e3a8a 55%,#5b21b6); border-bottom:1px solid var(--line); }
-  .head-row { display:flex; align-items:center; gap:10px; }
-  .logo { width:38px; height:38px; border-radius:12px; background:rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; font-size:21px; }
-  .title { font-size:17px; font-weight:800; letter-spacing:.5px; }
-  .sub { font-size:11px; color:#d5e3ff; opacity:.9; margin-top:2px; }
-  .guard { margin-left:auto; font-size:11px; padding:4px 8px; border-radius:999px; background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.18); white-space:nowrap; }
+  .head-row { display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+  .head-main { flex:1 1 170px; min-width:0; }
+  .logo { width:38px; height:38px; border-radius:12px; background:rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; font-size:21px; flex:0 0 auto; }
+  .title { font-size:16px; font-weight:800; letter-spacing:.3px; line-height:1.35; word-break:keep-all; }
+  .sub { font-size:11px; color:#d5e3ff; opacity:.9; margin-top:3px; line-height:1.5; }
+  .guard { margin-left:auto; font-size:11px; padding:4px 8px; border-radius:12px; background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.18); white-space:normal; line-height:1.45; max-width:100%; }
   .guard.on { color:#a7f3d0; }
   .guard.off { color:#fde68a; }
   .members { display:flex; gap:10px; overflow-x:auto; padding:8px 12px; border-bottom:1px solid var(--line); background:#0b172a; scrollbar-width:none; }
@@ -82,7 +83,7 @@
 <header>
   <div class="head-row">
     <div class="logo">🔮</div>
-    <div>
+    <div class="head-main">
       <div class="title" id="gname">命理数理推演局 · 三组接力团</div>
       <div class="sub" id="gsub">21 席 · 免费模型 · 主管单席派单 · 闭环守护</div>
     </div>
